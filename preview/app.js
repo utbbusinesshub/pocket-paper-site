@@ -13,6 +13,7 @@ const LIMIT=35*1024*1024, MAX_TOTAL=80*1024*1024, MAX_FILES=25;
 let mode='photos',files=[],source=null,organizeCount=0,doc=null,pageNum=1,viewport=null,busy=false,result=null,stamps=new Map(),strokes=[],drawing=null,drag=null,signatureCache=null;
 const canvas=$('pad'),preview=$('preview'),stamp=$('stamp'),stampBox=$('stamp-box');
 let sigMethod='draw',sigImage=null,sigImageOriginal=null;
+const inkColor=()=> $('sig-color').value;
 const rel=name=>new URL('../vendor/'+name,import.meta.url).href;
 function pdfPreview(bytes){return pdfjs.getDocument({data:bytes,isEvalSupported:false,enableXfa:false,useSystemFonts:true,cMapUrl:rel('cmaps/'),cMapPacked:true,standardFontDataUrl:rel('standard_fonts/')}).promise}
 const valid=(f,kind)=>kind==='photos'?(/\.(png|webp|jpe?g)$/i.test(f.name)||/^image\/(png|jpeg|webp)$/.test(f.type)):(f.type==='application/pdf'||/\.pdf$/i.test(f.name));
@@ -48,6 +49,43 @@ function setMode(to){
 document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
 function named(s){return (s||'pocket-paper').trim().replace(/\.pdf$/i,'').replace(/[\\/:*?"<>|\u0000-\u001f]/g,'-').trim().slice(0,100)||'pocket-paper'}
 function block(v){busy=v;for(const id of ['pick','camera','demo','generate','prev','next'])$(id).disabled=v;document.querySelectorAll('[data-mode]').forEach(b=>b.disabled=v);if(!v&&doc){$('prev').disabled=pageNum===1;$('next').disabled=pageNum===doc.numPages}}
+async function renderOrganizeThumbnails(file){
+ const target=$('organize-thumbnails');target.replaceChildren();
+ const label=document.createElement('p');label.className='hint';label.textContent='Page previews loading…';target.append(label);
+ let pdf;
+ try{
+  pdf=await pdfPreview(new Uint8Array(await file.arrayBuffer()));
+  if(source!==file||mode!=='organize')return;
+  target.replaceChildren();
+  const order=Array.from({length:pdf.numPages},(_,i)=>i+1);
+  const update=()=>{$('page-order').value=order.join(', ');resetResult();draw()};
+  const draw=()=>{
+   target.replaceChildren();
+   order.forEach((n,i)=>{
+    const card=document.createElement('div');card.className='organize-card';
+    const thumb=document.createElement('canvas');thumb.className='organize-thumb';
+    thumb.dataset.page=String(n);card.append(thumb);
+    const title=document.createElement('strong');title.textContent='Page '+n;card.append(title);
+    const controls=document.createElement('div');controls.className='organize-actions';
+    controls.append(button('←','Move page '+n+' earlier',()=>{if(i){[order[i-1],order[i]]=[order[i],order[i-1]];update()}},i===0));
+    controls.append(button('→','Move page '+n+' later',()=>{if(i<order.length-1){[order[i+1],order[i]]=[order[i],order[i+1]];update()}},i===order.length-1));
+    controls.append(button('×','Remove page '+n,()=>{if(order.length>1){order.splice(i,1);update()}},order.length===1));
+    card.append(controls);target.append(card);
+   });
+   for(const thumb of target.querySelectorAll('canvas')){const n=Number(thumb.dataset.page);const src=images.get(n);if(src){thumb.width=src.width;thumb.height=src.height;thumb.getContext('2d').drawImage(src,0,0)}}
+  };
+  const images=new Map();draw();
+  for(let n=1;n<=pdf.numPages;n++){
+   if(source!==file||mode!=='organize')break;
+   const page=await pdf.getPage(n),base=page.getViewport({scale:1}),v=page.getViewport({scale:Math.min(0.5,150/base.width)});
+   const thumb=document.createElement('canvas');thumb.width=Math.ceil(v.width);thumb.height=Math.ceil(v.height);
+   await page.render({canvasContext:thumb.getContext('2d'),viewport:v}).promise;
+   images.set(n,thumb);const existing=target.querySelector('canvas[data-page="'+n+'"]');
+   if(existing){existing.width=thumb.width;existing.height=thumb.height;existing.getContext('2d').drawImage(thumb,0,0)}
+  }
+ }catch(e){target.textContent='Page previews unavailable: '+friendly(e)}finally{if(pdf)await pdf.destroy()}
+}
+
 async function add(all){
  if(busy||!all.length)return;
  resetResult();
@@ -60,7 +98,7 @@ async function add(all){
    if(!count)throw Error('This PDF has no pages.');
    source=candidate;organizeCount=count;
    $('organize-info').textContent=candidate.name+' · '+count+' '+(count===1?'page':'pages');
-   $('filename').value=named(candidate.name)+'-organized';$('page-order').value='';$('page-rotation').value='0';drawList();status();
+   $('filename').value=named(candidate.name)+'-organized';$('page-order').value='';void renderOrganizeThumbnails(candidate);$('page-rotation').value='0';drawList();status();
   }catch(e){status(friendly(e),true)}finally{block(false)}
  }else if(mode==='sign'){
   block(true);status('Opening PDF…');
@@ -106,7 +144,7 @@ async function flip(delta){
 }
 $('prev').onclick=()=>void flip(-1);$('next').onclick=()=>void flip(1);
 function paddraw(ctx,w,h,strokeList,thick){
- ctx.strokeStyle='#10233b';ctx.fillStyle='#10233b';ctx.lineJoin=ctx.lineCap='round';ctx.lineWidth=thick;
+ ctx.strokeStyle=inkColor();ctx.fillStyle=inkColor();ctx.lineJoin=ctx.lineCap='round';ctx.lineWidth=thick;
  for(const s of strokeList){if(!s.length)continue;if(s.length===1){ctx.beginPath();ctx.arc(s[0].x*w,s[0].y*h,thick/2,0,Math.PI*2);ctx.fill();continue}
  ctx.beginPath();ctx.moveTo(s[0].x*w,s[0].y*h);for(const p of s.slice(1))ctx.lineTo(p.x*w,p.y*h);ctx.stroke()}
 }
@@ -121,10 +159,12 @@ function endInk(e){if(drawing!==e.pointerId)return;drawing=null;signatureCache=n
 canvas.onpointerup=endInk;canvas.onpointercancel=endInk;canvas.onlostpointercapture=endInk;
 $('clear-sig').onclick=()=>{if(busy)return;strokes=[];stamps.clear();signatureCache=null;sigImage=null;sigImageOriginal=null;$('sig-text').value='';resetResult();paintPad();showStamp()};
 $('sig-thickness').oninput=()=>{signatureCache=null;resetResult();paintPad();showStamp()};
-function setSigMethod(next){sigMethod=next;stamps.clear();signatureCache=null;sigImage=null;sigImageOriginal=null;document.querySelectorAll('[data-sig-method]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.sigMethod===next)));$('sig-pad-wrap').hidden=next!=='draw';$('sig-draw-controls').hidden=next!=='draw';$('sig-image-controls').hidden=!['upload','camera'].includes(next);$('sig-type-controls').hidden=next!=='type';$('sig-file').setAttribute('capture',next==='camera'?'environment':'');if(next!=='camera')$('sig-file').removeAttribute('capture');resetResult();showStamp()}
+function setSigMethod(next){sigMethod=next;stamps.clear();signatureCache=null;sigImage=null;sigImageOriginal=null;document.querySelectorAll('[data-sig-method]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.sigMethod===next)));$('sig-pad-wrap').hidden=next!=='draw';$('sig-draw-controls').hidden=next!=='draw';$('sig-image-controls').hidden=!['upload','camera'].includes(next);$('sig-type-controls').hidden=next!=='type';$('sig-colors').hidden=!['draw','type'].includes(next);$('sig-file').setAttribute('capture',next==='camera'?'environment':'');if(next!=='camera')$('sig-file').removeAttribute('capture');resetResult();showStamp()}
 document.querySelectorAll('[data-sig-method]').forEach(b=>b.onclick=()=>setSigMethod(b.dataset.sigMethod));
 function signatureFromCanvas(c){return {url:c.toDataURL('image/png'),aspect:c.width/c.height}}
-function typedSignature(){const text=$('sig-text').value.trim();if(!text){sigImage=null;showStamp();return}const c=document.createElement('canvas'),ctx=c.getContext('2d');const font=$('sig-font').value;c.width=1200;c.height=180;ctx.font='italic 82px '+font;const width=Math.min(1200,Math.ceil(ctx.measureText(text).width)+40);c.width=Math.max(50,width);ctx.font='italic 82px '+font;ctx.fillStyle='#10233b';ctx.textBaseline='middle';ctx.fillText(text,12,90);sigImage=signatureFromCanvas(c);resetResult();showStamp()}
+function typedSignature(){const text=$('sig-text').value.trim();if(!text){sigImage=null;showStamp();return}const c=document.createElement('canvas'),ctx=c.getContext('2d');const font=$('sig-font').value;c.width=1200;c.height=180;ctx.font='italic 82px '+font;const width=Math.min(1200,Math.ceil(ctx.measureText(text).width)+40);c.width=Math.max(50,width);ctx.font='italic 82px '+font;ctx.fillStyle=inkColor();ctx.textBaseline='middle';ctx.fillText(text,12,90);sigImage=signatureFromCanvas(c);resetResult();showStamp()}
+$('sig-color').onchange=()=>{signatureCache=null;paintPad();if(sigMethod==='type')typedSignature();else{resetResult();showStamp()}};
+$('sig-colors').hidden=false;
 $('sig-text').oninput=typedSignature;$('sig-font').onchange=typedSignature;
 async function loadSignatureImage(file){if(!file||!/^image\/(png|jpeg|webp)$/.test(file.type)||file.size>15*1024*1024){status('Choose a PNG, JPG or WebP signature image under 15 MB.',true);return}try{const url=URL.createObjectURL(file),img=new Image();try{img.src=url;await img.decode();const scale=Math.min(1,1600/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(img.naturalWidth*scale));c.height=Math.max(1,Math.round(img.naturalHeight*scale));const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(img,0,0,c.width,c.height);sigImageOriginal=c;applySignatureBackground()}finally{URL.revokeObjectURL(url)}}catch(e){status('Could not read signature photo.',true)}}
 function applySignatureBackground(){
@@ -148,7 +188,7 @@ function applySignatureBackground(){
    const i=p*4,contrast=lum(bg[i],bg[i+1],bg[i+2])-lum(d[i],d[i+1],d[i+2]);
    const color=Math.max(Math.abs(bg[i]-d[i]),Math.abs(bg[i+1]-d[i+1]),Math.abs(bg[i+2]-d[i+2]));
    const ink=Math.max(contrast,color*.4);
-   strength[p]=Math.round(clamp((ink-5)/33,0,1)*255);
+   strength[p]=Math.round(clamp((ink-3)/18,0,1)*255);
    if(strength[p]>35)count++;
   }
   if(count<8){status('No clear signature detected. Try stronger lighting or darker ink.',true);return}
@@ -171,7 +211,7 @@ function applySignatureBackground(){
   let minX=w,maxX=-1,minY=h,maxY=-1;
   for(let y=top;y<=bottom;y++)for(let x=0;x<w;x++){
    const p=y*w+x,i=p*4,a=strength[p];
-   d[i+3]=a;
+   d[i+3]=a<24?0:a;
    if(a>45){minX=Math.min(minX,x);maxX=Math.max(maxX,x);minY=Math.min(minY,y);maxY=Math.max(maxY,y)}
   }
   for(let y=0;y<top;y++)for(let x=0;x<w;x++)d[(y*w+x)*4+3]=0;
@@ -211,7 +251,7 @@ function showStamp(){
 function place(p){if(busy||!viewport)return;if(!signature()){status('Create or select a signature above, then tap the page to place it.',true);return}stamps.set(pageNum,{...p,w:Number($('size').value)/100});resetResult();showStamp()}
 $('preview-page').onclick=e=>{if(!stampBox.contains(e.target))place(point(e,$('preview-page')))};
 $('preview-page').onkeydown=e=>{const s=stamps.get(pageNum),dir={'ArrowLeft':[-.02,0],'ArrowRight':[.02,0],'ArrowUp':[0,-.02],'ArrowDown':[0,.02]}[e.key];if(e.key==='Enter'){e.preventDefault();place({x:.5,y:.5})}else if(s&&dir){e.preventDefault();place({x:clamp(s.x+dir[0],0,1),y:clamp(s.y+dir[1],0,1)})}};
-stampBox.onpointerdown=e=>{if(busy||e.button>0)return;e.preventDefault();stampBox.setPointerCapture(e.pointerId);const s=stamps.get(pageNum),p=point(e,$('preview-page'));drag={id:e.pointerId,x:s.x-p.x,y:s.y-p.y,resize:e.target.classList.contains('resize-handle'),start:p,w:s.w}};
+stampBox.onpointerdown=e=>{if(busy||e.button>0)return;e.preventDefault();stampBox.setPointerCapture(e.pointerId);const s=stamps.get(pageNum),p=point(e,$('preview-page'));if(!s)return;drag={id:e.pointerId,x:s.x-p.x,y:s.y-p.y,resize:e.target.classList.contains('resize-handle'),start:p,w:s.w}};
 stampBox.onpointermove=e=>{if(drag?.id!==e.pointerId)return;const p=point(e,$('preview-page'));if(drag.resize){const s=stamps.get(pageNum);s.w=clamp(drag.w+(p.x-drag.start.x)*2,.05,.9);$('size').value=Math.round(s.w*100);resetResult();showStamp()}else place({x:clamp(p.x+drag.x,0,1),y:clamp(p.y+drag.y,0,1)})};
 stampBox.onpointerup=stampBox.onpointercancel=stampBox.onlostpointercapture=()=>{drag=null};
 for(const id of ['sig-aspect','sig-height'])$(id).oninput=()=>{resetResult();showStamp()};
