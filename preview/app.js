@@ -4,6 +4,7 @@ pdfjs.GlobalWorkerOptions.workerSrc=new URL('../vendor/pdf.worker.mjs',import.me
 const $=id=>document.getElementById(id);
 const {PDFDocument,rgb,StandardFonts,degrees}=globalThis.PDFLib;
 const modes={
+ word:['Word to PDF','Open a DOCX file, review the document, and save it as PDF using your browser.','Open Word document','DOCX file','Choose DOCX','application/vnd.openxmlformats-officedocument.wordprocessingml.document,.docx','Save as PDF'],
  compress:['Compress PDF','Reduce PDF file size on your device.','Open a PDF','One unlocked PDF file','Choose a PDF','application/pdf,.pdf','Compress PDF'],
  split:['Split PDF','Extract selected pages into a new PDF without changing the original.','Open a PDF','One unlocked PDF file','Choose a PDF','application/pdf,.pdf','Extract pages'],
  organize:['Organize PDF','Extract, remove, reorder, or rotate pages in an existing PDF.','Open a PDF','One unlocked PDF file','Choose a PDF','application/pdf,.pdf','Save PDF'],
@@ -18,14 +19,14 @@ let sigMethod='draw',sigImage=null,sigImageOriginal=null;
 const inkColor=()=> $('sig-color').value;
 const rel=name=>new URL('../vendor/'+name,import.meta.url).href;
 function pdfPreview(bytes){return pdfjs.getDocument({data:bytes,isEvalSupported:false,enableXfa:false,useSystemFonts:true,cMapUrl:rel('cmaps/'),cMapPacked:true,standardFontDataUrl:rel('standard_fonts/')}).promise}
-const valid=(f,kind)=>kind==='photos'?(/\.(png|webp|jpe?g)$/i.test(f.name)||/^image\/(png|jpeg|webp)$/.test(f.type)):(f.type==='application/pdf'||/\.pdf$/i.test(f.name));
+const valid=(f,kind)=>kind==='word'?/\.docx$/i.test(f.name):kind==='photos'?(/\.(png|webp|jpe?g)$/i.test(f.name)||/^image\/(png|jpeg|webp)$/.test(f.type)):(f.type==='application/pdf'||/\.pdf$/i.test(f.name));
 function status(s='',error=false){$('status').textContent=s;$('status').classList.toggle('error',error)}
 function friendly(e){return /password|encrypt/i.test(e?.message||'')?'This PDF is password-protected. Open an unlocked copy and try again.':/invalid pdf|no pdf header|invalid object|formaterror/i.test(e?.message||'')?'This PDF could not be opened. Try a fresh copy of the file.':e?.message||'Something went wrong. Please try again.'}
 function resetResult(){if(result){URL.revokeObjectURL(result.url);result=null}$('result').hidden=true;$('download').removeAttribute('href');status()}
 function button(label,title,click,disabled=false){const b=document.createElement('button');b.type='button';b.className='secondary';b.textContent=label;b.title=title;b.setAttribute('aria-label',title);b.onclick=click;b.disabled=disabled;return b}
 function drawList(){
  $('queue').hidden=!['photos','merge'].includes(mode)||!files.length;
- const ready=mode==='sign'?Boolean(doc):['organize','split','compress'].includes(mode)?Boolean(source):Boolean(files.length);
+ const ready=mode==='word'?false:mode==='sign'?Boolean(doc):['organize','split','compress'].includes(mode)?Boolean(source):Boolean(files.length);
  $('compress-panel').hidden=mode!=='compress'||!ready;
  $('export').hidden=!ready;$('organize-panel').hidden=(mode!=='organize'&&mode!=='split')||!ready;
  $('page-rotation').closest('label').hidden=mode==='split';
@@ -47,6 +48,7 @@ function setMode(to){
  if(busy||to===mode)return;
  resetResult();for(const o of files)if(o.url)URL.revokeObjectURL(o.url);files=[];source=null;organizeCount=0;
  if(doc){void doc.destroy();doc=null}viewport=null;stamps.clear();strokes=[];drawing=null;signatureCache=null;
+ $('word-panel').hidden=true;$('word-preview').replaceChildren();
  mode=to;const [h,d,l,i,p,a,g]=modes[mode];$('tool-title').textContent=h;$('tool-description').textContent=d;$('drop-label').textContent=l;$('drop-info').textContent=i;$('pick-label').textContent=p;$('pick').accept=a;$('pick').multiple=mode==='photos'||mode==='merge';$('camera-label').hidden=mode!=='photos';$('demo').hidden=mode!=='sign'&&mode!=='organize'&&mode!=='split';$('pdf-options').open=false;$('page-numbers').checked=false;$('number-settings').hidden=true;$('page-start').value='1';$('page-position').value='center';$('watermark-text').value='';$('generate').textContent=g;$('filename').value='';$('sign-panel').hidden=true;
  document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));drawList()
 }
@@ -95,7 +97,15 @@ async function add(all){
  resetResult();
  const incoming=all.filter(f=>valid(f,mode)&&f.size>0&&f.size<=LIMIT);
  if(!incoming.length){status('No supported files selected. Use the listed formats, up to 35 MB per file.',true);return}
- if(['organize','split','compress'].includes(mode)){
+ if(mode==='word'){
+  block(true);status('Reading Word document…');
+  try{
+   if(!globalThis.mammoth)throw Error('Word converter could not load. Check your internet connection and reload.');
+   const f=incoming[0], converted=await mammoth.convertToHtml({arrayBuffer:await f.arrayBuffer()});
+   $('word-preview').innerHTML=converted.value;
+   $('word-panel').hidden=false;source=f;status('Review the document, then tap Print / Save as PDF.');
+  }catch(e){status(friendly(e),true)}finally{block(false)}
+ }else if(['organize','split','compress'].includes(mode)){
   block(true);status('Opening PDF…');
   try{
    const candidate=incoming[0], input=await PDFDocument.load(await candidate.arrayBuffer()), count=input.getPageCount();
@@ -124,6 +134,14 @@ async function add(all){
   drawList();if(added!==all.length)status('Some files were skipped. Use supported formats, up to 25 files and 80 MB total.',true)
  }
 }
+$('word-print').onclick=()=>{
+ const body=$('word-preview').innerHTML;
+ if(!body)return;
+ const frame=document.createElement('iframe');frame.style.cssText='position:fixed;width:0;height:0;border:0;';document.body.append(frame);
+ const d=frame.contentDocument;
+ d.open();d.write('<!doctype html><html><head><title>Word to PDF</title><style>@page{size:A4;margin:18mm}body{font:12pt/1.45 Arial,sans-serif;color:#111}img{max-width:100%;height:auto}table{border-collapse:collapse;max-width:100%}td,th{border:1px solid #aaa;padding:5px}p{overflow-wrap:break-word}h1,h2,h3{break-after:avoid}</style></head><body>'+body+'</body></html>');d.close();
+ frame.contentWindow.focus();frame.contentWindow.print();setTimeout(()=>frame.remove(),60000);
+};
 for(const el of [$('pick'),$('camera')])el.onchange=()=>{const a=[...el.files];el.value='';void add(a)};
 $('drop').ondragover=e=>{e.preventDefault();$('drop').classList.add('drag')};
 $('drop').ondragleave=()=>$('drop').classList.remove('drag');
