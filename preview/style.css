@@ -42,3 +42,5 @@ button:focus-visible,.button:focus-visible{outline:3px solid #578dff;outline-off
  button,.button,[role="button"]{transition:none!important;animation:none!important}
  button:not(:disabled):active,.button:active,[role="button"]:active{transform:none}
 }
+
+.word-preview{margin:16px 0;padding:18px;background:white;border:1px solid var(--line);border-radius:12px;max-height:65vh;overflow:auto;overflow-wrap:anywhere}.word-preview img{max-width:100%;height:auto}.word-preview table{border-collapse:collapse;max-width:100%}.word-preview td,.word-preview th{border:1px solid #b8c9c0;padding:6px}.word-preview p{margin:.65em 0}
