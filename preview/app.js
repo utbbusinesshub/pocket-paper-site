@@ -180,7 +180,8 @@ function signature(){
  const c=document.createElement('canvas');c.width=x1-x0;c.height=y1-y0;const ctx=c.getContext('2d');ctx.translate(-x0,-y0);paddraw(ctx,w,h,strokes,Number($('sig-thickness').value)*2);signatureCache={url:c.toDataURL('image/png'),aspect:c.width/c.height};return signatureCache;
 }
 function box(s,view,art){
- const shape=view.width/view.height/art.aspect,w=Math.min(s.w,0.8/shape),h=w*shape;
+ const aspect=($('sig-aspect')?.value==='landscape')?Math.max(2.5,art.aspect):art.aspect;
+ const shape=view.width/view.height/aspect,w=Math.min(s.w,0.8/shape),h=w*shape*Number($('sig-height')?.value||100)/100;
  return {x:clamp(s.x-w/2,0,1-w),y:clamp(s.y-h/2,0,1-h),w,h};
 }
 function showStamp(){
@@ -195,6 +196,7 @@ $('preview-page').onkeydown=e=>{const s=stamps.get(pageNum),dir={'ArrowLeft':[-.
 stampBox.onpointerdown=e=>{if(busy||e.button>0)return;e.preventDefault();stampBox.setPointerCapture(e.pointerId);const s=stamps.get(pageNum),p=point(e,$('preview-page'));drag={id:e.pointerId,x:s.x-p.x,y:s.y-p.y,resize:e.target.classList.contains('resize-handle'),start:p,w:s.w}};
 stampBox.onpointermove=e=>{if(drag?.id!==e.pointerId)return;const p=point(e,$('preview-page'));if(drag.resize){const s=stamps.get(pageNum);s.w=clamp(drag.w+(p.x-drag.start.x)*2,.05,.9);$('size').value=Math.round(s.w*100);resetResult();showStamp()}else place({x:clamp(p.x+drag.x,0,1),y:clamp(p.y+drag.y,0,1)})};
 stampBox.onpointerup=stampBox.onpointercancel=stampBox.onlostpointercapture=()=>{drag=null};
+for(const id of ['sig-aspect','sig-height'])$(id).oninput=()=>{resetResult();showStamp()};
 $('size').oninput=()=>{if(busy)return;const s=stamps.get(pageNum);if(s){s.w=Number($('size').value)/100;resetResult();showStamp()}};
 $('remove-stamp').onclick=()=>{if(busy)return;stamps.delete(pageNum);resetResult();showStamp()};
 $('page-numbers').onchange=()=>{$('number-settings').hidden=!$('page-numbers').checked;resetResult()};
