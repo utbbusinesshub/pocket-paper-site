@@ -26,6 +26,7 @@ function drawList(){
  $('queue').hidden=!['photos','merge'].includes(mode)||!files.length;
  const ready=mode==='sign'?Boolean(doc):(mode==='organize'||mode==='split')?Boolean(organizeCount):Boolean(files.length);
  $('export').hidden=!ready;$('organize-panel').hidden=(mode!=='organize'&&mode!=='split')||!ready;
+ $('page-rotation').closest('label').hidden=mode==='split';
  $('pdf-options').hidden=mode==='sign'||!ready;
  $('queue-title').textContent=mode==='photos'?'Page order':'File order';
  $('files').replaceChildren(...files.map((o,i)=>{
@@ -282,6 +283,7 @@ function showResult(){
 $('share').onclick=async()=>{try{await navigator.share({files:[result.file]})}catch(e){if(e.name!=='AbortError')status('Sharing isn’t available here. Download the PDF instead.',true)}};
 $('generate').onclick=async()=>{
  if(busy)return;resetResult();
+ if(mode==='split'&&source&&!$('page-order').value.trim()){status('Enter the pages you want to extract, such as 2-4 or 1, 3.',true);return}
  if(mode==='merge'&&files.length<2){status('Add at least two PDFs to merge.',true);return}
  if(mode==='sign'&&!stamps.size){status('Place your signature on at least one page before saving.',true);return}
  block(true);status('Working on your device…');
