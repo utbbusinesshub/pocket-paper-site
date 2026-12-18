@@ -135,32 +135,50 @@ function applySignatureBackground(){
  ctx.drawImage(src,0,0);
  if($('sig-remove-bg').checked){
   const im=ctx.getImageData(0,0,c.width,c.height),d=im.data,w=c.width,h=c.height;
-  // Estimate paper color from the outer edge, not a fixed white threshold.
-  const samples=[[],[],[]],step=Math.max(1,Math.floor(Math.min(w,h)/100));
-  const sample=(x,y)=>{const i=(y*w+x)*4;for(let k=0;k<3;k++)samples[k].push(d[i+k])};
-  for(let x=0;x<w;x+=step){sample(x,0);sample(x,h-1)}
-  for(let y=0;y<h;y+=step){sample(0,y);sample(w-1,y)}
-  const paper=samples.map(a=>{a.sort((x,y)=>x-y);return a[Math.floor(a.length/2)]});
-  // Darker-than-paper pixels become ink; antialiased edges stay translucent.
-  const lum=a=>.2126*a[0]+.7152*a[1]+.0722*a[2];
-  const paperLum=lum(paper);
-  let visible=0;
-  for(let i=0;i<d.length;i+=4){
-   const darkness=Math.max(0,paperLum-lum([d[i],d[i+1],d[i+2]]));
-   const colorDistance=Math.max(Math.abs(d[i]-paper[0]),Math.abs(d[i+1]-paper[1]),Math.abs(d[i+2]-paper[2]));
-   const strength=Math.max(darkness,colorDistance*.7);
-   const alpha=clamp((strength-20)/65,0,1);
-   d[i+3]=Math.round(d[i+3]*alpha);
-   if(d[i+3]>30)visible++;
+  // Use a blurred local paper estimate to tolerate beige paper and uneven lighting.
+  const blurred=document.createElement('canvas');blurred.width=Math.max(1,Math.round(w/12));blurred.height=Math.max(1,Math.round(h/12));
+  const bc=blurred.getContext('2d');bc.drawImage(src,0,0,blurred.width,blurred.height);
+  const smooth=document.createElement('canvas');smooth.width=w;smooth.height=h;
+  const sc=smooth.getContext('2d');sc.imageSmoothingEnabled=true;sc.drawImage(blurred,0,0,w,h);
+  const bg=sc.getImageData(0,0,w,h).data;
+  const strength=new Uint8Array(w*h);
+  const lum=(r,g,b)=>.2126*r+.7152*g+.0722*b;
+  let count=0;
+  for(let p=0;p<w*h;p++){
+   const i=p*4,contrast=lum(bg[i],bg[i+1],bg[i+2])-lum(d[i],d[i+1],d[i+2]);
+   const color=Math.max(Math.abs(bg[i]-d[i]),Math.abs(bg[i+1]-d[i+1]),Math.abs(bg[i+2]-d[i+2]));
+   const ink=Math.max(contrast,color*.4);
+   strength[p]=Math.round(clamp((ink-5)/33,0,1)*255);
+   if(strength[p]>35)count++;
   }
-  if(visible<8){status('No signature ink detected. Try darker ink and even lighting.',true);return}
-  ctx.putImageData(im,0,0);
-  // Crop empty paper so signature placement does not include huge margins.
-  let minX=w,minY=h,maxX=-1,maxY=-1;
+  if(count<8){status('No clear signature detected. Try stronger lighting or darker ink.',true);return}
+  // Find rows containing sustained handwriting rather than including printed footers.
+  const rowInk=new Uint32Array(h),colInk=new Uint32Array(w);
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){
-   if(d[(y*w+x)*4+3]>30){minX=Math.min(minX,x);maxX=Math.max(maxX,x);minY=Math.min(minY,y);maxY=Math.max(maxY,y)}
+   const v=strength[y*w+x];if(v>45){rowInk[y]++;colInk[x]++}
   }
-  const pad=Math.max(3,Math.round(Math.min(w,h)*.015));
+  const active=[];let first=-1;
+  for(let y=0;y<=h;y++){
+   const on=y<h&&rowInk[y]>=Math.max(2,Math.round(w*.006));
+   if(on&&first<0)first=y;
+   if(!on&&first>=0){active.push({top:first,bottom:y-1,score:0});first=-1}
+  }
+  for(const band of active)for(let y=band.top;y<=band.bottom;y++)band.score+=rowInk[y];
+  // Favor the broadest handwriting band, but retain the full image if uncertain.
+  const best=active.sort((a,b)=>b.score-a.score)[0];
+  let top=0,bottom=h-1;
+  if(best&&best.score>count*.18){top=Math.max(0,best.top-Math.round(h*.025));bottom=Math.min(h-1,best.bottom+Math.round(h*.025))}
+  let minX=w,maxX=-1,minY=h,maxY=-1;
+  for(let y=top;y<=bottom;y++)for(let x=0;x<w;x++){
+   const p=y*w+x,i=p*4,a=strength[p];
+   d[i+3]=a;
+   if(a>45){minX=Math.min(minX,x);maxX=Math.max(maxX,x);minY=Math.min(minY,y);maxY=Math.max(maxY,y)}
+  }
+  for(let y=0;y<top;y++)for(let x=0;x<w;x++)d[(y*w+x)*4+3]=0;
+  for(let y=bottom+1;y<h;y++)for(let x=0;x<w;x++)d[(y*w+x)*4+3]=0;
+  if(maxX<minX){status('Could not isolate signature strokes.',true);return}
+  ctx.putImageData(im,0,0);
+  const pad=Math.max(4,Math.round(Math.min(w,h)*.025));
   const x=Math.max(0,minX-pad),y=Math.max(0,minY-pad);
   const cw=Math.min(w-x,maxX+pad+1-x),ch=Math.min(h-y,maxY+pad+1-y);
   const cropped=document.createElement('canvas');cropped.width=cw;cropped.height=ch;
