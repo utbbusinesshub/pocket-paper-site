@@ -232,7 +232,7 @@ $('sig-file').onchange=e=>{const f=e.target.files[0];e.target.value='';void load
 function signature(){
  if(sigMethod!=='draw')return sigImage;
  if(!strokes.length)return null;if(signatureCache)return signatureCache;
- const w=850,h=280,margin=10;let x0=w,y0=h,x1=0,y1=0;
+ const w=850,h=850,margin=10;let x0=w,y0=h,x1=0,y1=0;
  for(const s of strokes)for(const p of s){x0=Math.min(x0,p.x*w);x1=Math.max(x1,p.x*w);y0=Math.min(y0,p.y*h);y1=Math.max(y1,p.y*h)}
  x0=Math.floor(x0-margin);y0=Math.floor(y0-margin);x1=Math.ceil(x1+margin);y1=Math.ceil(y1+margin);
  const c=document.createElement('canvas');c.width=x1-x0;c.height=y1-y0;const ctx=c.getContext('2d');ctx.translate(-x0,-y0);paddraw(ctx,w,h,strokes,Number($('sig-thickness').value)*2);signatureCache={url:c.toDataURL('image/png'),aspect:c.width/c.height};return signatureCache;
