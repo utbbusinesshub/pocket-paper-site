@@ -127,7 +127,49 @@ function signatureFromCanvas(c){return {url:c.toDataURL('image/png'),aspect:c.wi
 function typedSignature(){const text=$('sig-text').value.trim();if(!text){sigImage=null;showStamp();return}const c=document.createElement('canvas'),ctx=c.getContext('2d');const font=$('sig-font').value;c.width=1200;c.height=180;ctx.font='italic 82px '+font;const width=Math.min(1200,Math.ceil(ctx.measureText(text).width)+40);c.width=Math.max(50,width);ctx.font='italic 82px '+font;ctx.fillStyle='#10233b';ctx.textBaseline='middle';ctx.fillText(text,12,90);sigImage=signatureFromCanvas(c);resetResult();showStamp()}
 $('sig-text').oninput=typedSignature;$('sig-font').onchange=typedSignature;
 async function loadSignatureImage(file){if(!file||!/^image\/(png|jpeg|webp)$/.test(file.type)||file.size>15*1024*1024){status('Choose a PNG, JPG or WebP signature image under 15 MB.',true);return}try{const url=URL.createObjectURL(file),img=new Image();try{img.src=url;await img.decode();const scale=Math.min(1,1600/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(img.naturalWidth*scale));c.height=Math.max(1,Math.round(img.naturalHeight*scale));const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(img,0,0,c.width,c.height);sigImageOriginal=c;applySignatureBackground()}finally{URL.revokeObjectURL(url)}}catch(e){status('Could not read signature photo.',true)}}
-function applySignatureBackground(){if(!sigImageOriginal)return;const src=sigImageOriginal,c=document.createElement('canvas');c.width=src.width;c.height=src.height;const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(src,0,0);if($('sig-remove-bg').checked){const im=ctx.getImageData(0,0,c.width,c.height),d=im.data;for(let i=0;i<d.length;i+=4){const light=Math.min(d[i],d[i+1],d[i+2]);const a=Math.max(0,Math.min(1,(245-light)/95));d[i+3]=Math.round(d[i+3]*a)}ctx.putImageData(im,0,0)}sigImage=signatureFromCanvas(c);resetResult();showStamp()}
+function applySignatureBackground(){
+ if(!sigImageOriginal)return;
+ const src=sigImageOriginal,c=document.createElement('canvas');
+ c.width=src.width;c.height=src.height;
+ const ctx=c.getContext('2d',{willReadFrequently:true});
+ ctx.drawImage(src,0,0);
+ if($('sig-remove-bg').checked){
+  const im=ctx.getImageData(0,0,c.width,c.height),d=im.data,w=c.width,h=c.height;
+  // Estimate paper color from the outer edge, not a fixed white threshold.
+  const samples=[[],[],[]],step=Math.max(1,Math.floor(Math.min(w,h)/100));
+  const sample=(x,y)=>{const i=(y*w+x)*4;for(let k=0;k<3;k++)samples[k].push(d[i+k])};
+  for(let x=0;x<w;x+=step){sample(x,0);sample(x,h-1)}
+  for(let y=0;y<h;y+=step){sample(0,y);sample(w-1,y)}
+  const paper=samples.map(a=>{a.sort((x,y)=>x-y);return a[Math.floor(a.length/2)]});
+  // Darker-than-paper pixels become ink; antialiased edges stay translucent.
+  const lum=a=>.2126*a[0]+.7152*a[1]+.0722*a[2];
+  const paperLum=lum(paper);
+  let visible=0;
+  for(let i=0;i<d.length;i+=4){
+   const darkness=Math.max(0,paperLum-lum([d[i],d[i+1],d[i+2]]));
+   const colorDistance=Math.max(Math.abs(d[i]-paper[0]),Math.abs(d[i+1]-paper[1]),Math.abs(d[i+2]-paper[2]));
+   const strength=Math.max(darkness,colorDistance*.7);
+   const alpha=clamp((strength-20)/65,0,1);
+   d[i+3]=Math.round(d[i+3]*alpha);
+   if(d[i+3]>30)visible++;
+  }
+  if(visible<8){status('No signature ink detected. Try darker ink and even lighting.',true);return}
+  ctx.putImageData(im,0,0);
+  // Crop empty paper so signature placement does not include huge margins.
+  let minX=w,minY=h,maxX=-1,maxY=-1;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+   if(d[(y*w+x)*4+3]>30){minX=Math.min(minX,x);maxX=Math.max(maxX,x);minY=Math.min(minY,y);maxY=Math.max(maxY,y)}
+  }
+  const pad=Math.max(3,Math.round(Math.min(w,h)*.015));
+  const x=Math.max(0,minX-pad),y=Math.max(0,minY-pad);
+  const cw=Math.min(w-x,maxX+pad+1-x),ch=Math.min(h-y,maxY+pad+1-y);
+  const cropped=document.createElement('canvas');cropped.width=cw;cropped.height=ch;
+  cropped.getContext('2d').drawImage(c,x,y,cw,ch,0,0,cw,ch);
+  sigImage=signatureFromCanvas(cropped);
+ }else sigImage=signatureFromCanvas(c);
+ resetResult();showStamp();
+ status($('sig-remove-bg').checked?'Background removed. Tap the PDF page to preview your signature.':'Original image selected. Tap the PDF page to preview.');
+}
 $('sig-file').onchange=e=>{const f=e.target.files[0];e.target.value='';void loadSignatureImage(f)};$('sig-remove-bg').onchange=applySignatureBackground;
 function signature(){
  if(sigMethod!=='draw')return sigImage;
