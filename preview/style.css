@@ -126,3 +126,8 @@ body{background:#fffaf2;color:#343525}
 /* Crop illustration areas only; keep real card labels as accessible HTML. */
 .tabs .reference-cat{height:102px}
 @media(max-width:530px){.tabs .reference-cat{height:82px}}
+
+/* Fix reference artwork asset URL and landscape/mobile grid. */
+.reference-hero-cat,.tabs .reference-cat{background-image:url("./pawper_pdf_toolkit_homepage%281%29.png")!important}
+@media(max-width:1100px){.tabs{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media(min-width:1101px){.tabs{grid-template-columns:repeat(4,minmax(0,1fr))!important}}
