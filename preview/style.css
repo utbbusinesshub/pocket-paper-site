@@ -157,3 +157,13 @@ body{background:#fff8ef;color:#302a1b}.top{display:none}.frame{width:min(1169px,
 .reference-tabs .ref-card small{font-size:clamp(.75rem,1.12vw,.96rem)!important;z-index:1}
 @media(max-width:780px){.reference-tabs{grid-template-columns:repeat(2,minmax(0,1fr))!important}.reference-tabs .ref-card strong{font-size:clamp(.95rem,3.5vw,1.3rem)!important}.reference-tabs .ref-card small{font-size:clamp(.73rem,2.6vw,.93rem)!important}}
 @media(min-width:781px){.reference-tabs{grid-template-columns:repeat(4,minmax(0,1fr))!important}}
+
+/* Clean image crops: SVG viewBox clips away original labels; HTML supplies one readable title. */
+.reference-tabs .ref-card-art{position:absolute!important;inset:6px 6px auto!important;display:flex!important;align-items:center;justify-content:center;width:calc(100% - 12px)!important;height:57%!important;overflow:hidden!important;background:none!important;pointer-events:none}
+.reference-tabs .ref-card-art svg{position:static!important;display:block!important;width:100%!important;height:100%!important;max-width:100%!important;overflow:hidden!important}
+.reference-tabs .ref-card-art .fallback-kitten{font-size:clamp(2.5rem,7vw,5rem);line-height:1}
+.reference-tabs .ref-card{justify-content:flex-end!important;gap:6px!important;padding:0 8px 15px!important}
+.reference-tabs .ref-card strong{display:block!important;position:relative!important;z-index:2!important;line-height:1.15!important}
+.reference-tabs .ref-card small{display:block!important;position:relative!important;z-index:2!important;line-height:1.25!important}
+@media(max-width:780px){.reference-tabs{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media(min-width:781px){.reference-tabs{grid-template-columns:repeat(4,minmax(0,1fr))!important}}
