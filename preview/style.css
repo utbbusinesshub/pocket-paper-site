@@ -44,3 +44,24 @@ button:focus-visible,.button:focus-visible{outline:3px solid #578dff;outline-off
 }
 
 .word-preview{margin:16px 0;padding:18px;background:white;border:1px solid var(--line);border-radius:12px;max-height:65vh;overflow:auto;overflow-wrap:anywhere}.word-preview img{max-width:100%;height:auto}.word-preview table{border-collapse:collapse;max-width:100%}.word-preview td,.word-preview th{border:1px solid #b8c9c0;padding:6px}.word-preview p{margin:.65em 0}
+
+/* Pawper beta branding — visual-only overrides, preserving tool behavior */
+:root{--paw-cream:#fff9f0;--paw-sage:#a4b18b;--paw-olive:#596a47;--paw-peach:#f6d7c7;--paw-lav:#e9dff3}
+body{background:var(--paw-cream);color:#37352c}
+.top{background:#fffaf4;border-bottom:1px solid #e9e2d6}
+.brand{color:#51402f;font-weight:850;letter-spacing:-.035em}
+.privacy-pill{background:#eef3e8;color:#526745;border-radius:999px}
+.pawper-hero{position:relative;overflow:hidden;background:radial-gradient(circle at 85% 30%,#f9e7da 0,transparent 40%),linear-gradient(120deg,#faf4e7,#f4f3e6);border-radius:28px;padding:36px 165px 36px 28px;margin-top:18px;min-height:190px}
+.pawper-hero h1{color:#3d442e;letter-spacing:-.04em}
+.pawper-hero .eyebrow{color:#697952}
+.pawper-cat{position:absolute;right:35px;top:34px;width:116px;height:118px;background:#fffdf8;border:3px solid #8c745d;border-radius:48% 48% 42% 42%;box-shadow:0 10px 0 #ecd8c6;transform:rotate(5deg)}
+.cat-ear{position:absolute;top:-17px;width:40px;height:45px;background:#fffdf8;border:3px solid #8c745d;transform:rotate(35deg);border-radius:9px 85% 5px 0}.cat-ear.left{left:6px;transform:rotate(-30deg)}.cat-ear.right{right:6px}
+.cat-face{position:absolute;top:33px;left:13px;right:13px;display:flex;justify-content:space-around;align-items:center;color:#846c57;font-size:24px;font-weight:800}.cat-nose{font-size:19px;color:#d8998d}
+.cat-paper{position:absolute;bottom:-8px;left:20px;background:#fff;border:2px solid #c68f7c;border-radius:9px;padding:7px 11px;font-size:15px;font-weight:800;color:#b56e5b;transform:rotate(-9deg)}
+.tabs button{background:#fffdfa;border-color:#e8dfd3;color:#48483c;border-radius:18px}
+.tabs button[aria-pressed=true]{background:#e4edda;color:#3e5b37;border-color:#a7ba95}
+.tool,.upload{border-radius:22px}
+.upload{background:#fffaf5;border-color:#d9cbb9}
+.primary{background:linear-gradient(180deg,#7e9866,#5c7850);box-shadow:0 3px 9px #52674530}
+.secondary{background:linear-gradient(180deg,#fff,#fbf2e9)}
+@media(max-width:600px){.pawper-hero{padding:25px 24px 135px;min-height:280px}.pawper-cat{top:auto;bottom:18px;right:30px;transform:scale(.75) rotate(5deg);transform-origin:bottom right}}
