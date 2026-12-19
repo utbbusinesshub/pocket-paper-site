@@ -141,3 +141,19 @@ body{background:#fff8ef;color:#302a1b}.top{display:none}.frame{width:min(1169px,
 .reference-tabs .ref-card-art{background-image:url("https://raw.githubusercontent.com/utbbusinesshub/pocket-paper-site/main/preview/pawper_pdf_toolkit_homepage%281%29.png")!important}
 @media(hover:none) and (pointer:coarse){.reference-tabs{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 @media(max-width:1100px){.reference-tabs{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+
+/* Pawper artwork layout v10: use pixel-accurate crops of the original reference. */
+.reference-tabs{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:14px!important}
+.reference-tabs .ref-card{container-type:inline-size;isolation:isolate;aspect-ratio:265/244!important;min-height:0!important;overflow:hidden!important;justify-content:flex-end!important;padding:0 8px 13px!important}
+.reference-tabs .ref-card-art{position:absolute!important;inset:0!important;width:100%!important;height:57%!important;overflow:hidden!important;display:block!important;background:none!important;border-radius:0!important;pointer-events:none}
+.reference-tabs .ref-card-art img{position:absolute;display:block;max-width:none!important;width:441.13cqw!important;height:auto!important;top:-222.26cqw!important;left:-18.11cqw!important}
+.reference-tabs .ref-card-split .ref-card-art img{left:-123.02cqw!important}
+.reference-tabs .ref-card-compress .ref-card-art img{left:-226.42cqw!important}
+.reference-tabs .ref-card-word .ref-card-art img{left:-330.19cqw!important}
+.reference-tabs .ref-card-photos .ref-card-art img{top:-322.64cqw!important;left:-18.11cqw!important}
+.reference-tabs .ref-card-organize .ref-card-art img{top:-322.64cqw!important;left:-123.02cqw!important}
+.reference-tabs .ref-card-sign .ref-card-art img{top:-322.64cqw!important;left:-226.42cqw!important}
+.reference-tabs .ref-card strong{font-size:clamp(.95rem,1.65vw,1.4rem)!important;line-height:1.2!important;z-index:1}
+.reference-tabs .ref-card small{font-size:clamp(.75rem,1.12vw,.96rem)!important;z-index:1}
+@media(max-width:780px){.reference-tabs{grid-template-columns:repeat(2,minmax(0,1fr))!important}.reference-tabs .ref-card strong{font-size:clamp(.95rem,3.5vw,1.3rem)!important}.reference-tabs .ref-card small{font-size:clamp(.73rem,2.6vw,.93rem)!important}}
+@media(min-width:781px){.reference-tabs{grid-template-columns:repeat(4,minmax(0,1fr))!important}}
