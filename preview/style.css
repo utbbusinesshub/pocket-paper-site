@@ -110,3 +110,15 @@ body{background:#fffaf2;color:#343525}
 
 /* Fluffy storybook-style kitten illustrations */
 .tabs .fluffy-cat{height:142px;max-width:220px;filter:drop-shadow(0 5px 4px rgba(110,75,52,.08))}.tabs button{min-height:235px;border-radius:27px}.tabs button strong{letter-spacing:-.025em}.pawper-hero{background:#f6f0e5}.hero-copy h1{letter-spacing:-.045em}@media(max-width:530px){.tabs .fluffy-cat{height:117px}.tabs button{min-height:210px;border-radius:24px}}
+
+/* Original Pawper artwork integrated from the uploaded design reference. */
+.pawper-hero{overflow:hidden}
+.reference-hero-cat{flex:0 0 46%;height:310px;min-width:0;background-image:url('pawper_pdf_toolkit_homepage(1).png');background-repeat:no-repeat;background-size:900px 1008px;background-position:-435px -70px;align-self:center}
+.tabs .reference-cat{display:block!important;flex:none;width:100%;height:142px;max-width:210px;margin:0 auto 2px;background-image:url('pawper_pdf_toolkit_homepage(1).png');background-repeat:no-repeat;background-size:840px 941px;border-radius:15px}
+.tabs .reference-merge{background-position:-35px -426px}
+.tabs .reference-split{background-position:-235px -426px}
+.tabs .reference-compress{background-position:-427px -426px}
+.tabs .reference-word{background-position:-626px -426px}
+.tabs .reference-organize{background-position:-235px -617px}
+@media(max-width:780px){.reference-hero-cat{flex-basis:42%;height:260px;background-size:750px 840px;background-position:-365px -60px}}
+@media(max-width:530px){.reference-hero-cat{display:block;width:100%;max-width:350px;height:220px;margin:0 auto -12px;background-size:690px 773px;background-position:center -54px}.tabs .reference-cat{height:112px;background-size:672px 753px}.tabs .reference-merge{background-position:-28px -341px}.tabs .reference-split{background-position:-188px -341px}.tabs .reference-compress{background-position:-342px -341px}.tabs .reference-word{background-position:-501px -341px}.tabs .reference-organize{background-position:-188px -493px}}
