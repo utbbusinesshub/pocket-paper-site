@@ -176,3 +176,7 @@ body{background:#fff8ef;color:#302a1b}.top{display:none}.frame{width:min(1169px,
 .reference-tabs .ref-card-art.clean-cat{position:absolute!important;inset:5px 5px auto!important;width:calc(100% - 10px)!important;height:62%!important;display:flex!important;align-items:center!important;justify-content:center!important;overflow:visible!important;background:none!important}
 .reference-tabs .ref-card-art.clean-cat svg{display:block!important;width:100%!important;height:100%!important;max-width:100%!important;overflow:visible!important}
 .reference-tabs .ref-card{overflow:hidden!important}
+
+/* Approved fluffy reference artwork: feather cropped image boundaries into card backgrounds. */
+.reference-tabs .ref-card-art.original-fluffy{position:absolute!important;inset:3px 4px auto!important;width:calc(100% - 8px)!important;height:59%!important;display:flex!important;align-items:center!important;justify-content:center!important;overflow:hidden!important;background:none!important;pointer-events:none!important;-webkit-mask-image:radial-gradient(ellipse 74% 77% at 50% 45%,#000 67%,transparent 100%);mask-image:radial-gradient(ellipse 74% 77% at 50% 45%,#000 67%,transparent 100%)}
+.reference-tabs .ref-card-art.original-fluffy svg{display:block!important;width:100%!important;height:100%!important;max-width:100%!important;overflow:hidden!important}
