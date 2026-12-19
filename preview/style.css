@@ -167,3 +167,7 @@ body{background:#fff8ef;color:#302a1b}.top{display:none}.frame{width:min(1169px,
 .reference-tabs .ref-card small{display:block!important;position:relative!important;z-index:2!important;line-height:1.25!important}
 @media(max-width:780px){.reference-tabs{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 @media(min-width:781px){.reference-tabs{grid-template-columns:repeat(4,minmax(0,1fr))!important}}
+
+/* Match Photos and Sign artwork to the same original white Pawper kitten. */
+.reference-tabs .ref-card-photos .ref-card-art,.reference-tabs .ref-card-sign .ref-card-art{position:absolute!important;inset:6px 6px auto!important;display:flex!important;align-items:center;justify-content:center;width:calc(100% - 12px)!important;height:57%!important;overflow:hidden!important;background:none!important}
+.reference-tabs .ref-tool-badge{position:absolute!important;right:10%!important;bottom:2%!important;display:grid!important;place-items:center;width:32px;height:32px;border-radius:50%;background:#fffaf2;border:2px solid #b8a486;font-size:17px;box-shadow:0 2px 5px #795c4522}
