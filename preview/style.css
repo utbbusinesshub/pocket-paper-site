@@ -96,3 +96,8 @@ body{background:#fffaf2;color:#343525}
 .tool{background:#fffdfa;border:1px solid #ebe3d8}
 @media(max-width:780px){.tabs{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.pawper-hero{padding:24px 22px;min-height:310px}.pawper-hero .hero-cat-art{min-width:190px;width:40%}.pawper-hero h1{font-size:clamp(2rem,6vw,3.2rem)}}
 @media(max-width:530px){.top-inner{min-height:80px}.brand{font-size:1.6rem}.brand small{font-size:.62rem}.brand-paw{font-size:2rem}.privacy-pill{font-size:.66rem;white-space:normal;max-width:125px}.pawper-hero{display:block;padding:25px 24px 10px;min-height:0;border-radius:30px}.pawper-hero h1{font-size:2.45rem}.pawper-hero p{font-size:1rem}.pawper-hero .hero-cat-art{display:block;width:73%;min-width:0;margin:-8px auto -12px}.tabs button{min-height:164px;padding:15px 8px}.tabs .tool-cat{font-size:2.5rem}.tabs button strong{font-size:1rem}.tabs button small{font-size:.75rem}.tools-heading{font-size:1.5rem}}
+
+/* Pawper responsive layout refinement v3 */
+@media (min-width: 781px){.tabs{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (max-width: 780px){.tabs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width: 530px){.tabs{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.tabs button{width:100%;min-height:180px;padding:18px 9px;overflow:hidden}.tabs button strong{font-size:1rem}.tabs button small{font-size:.76rem}.tabs .tool-cat{font-size:2.75rem}}
