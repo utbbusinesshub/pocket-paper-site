@@ -373,3 +373,6 @@ $('generate').onclick=async()=>{
   showResult();if(mode==='compress'){$('result-info').textContent+=' · Original '+(source.size/1024/1024).toFixed(2)+' MB · '+(blob.size<source.size?'Saved '+Math.round((1-blob.size/source.size)*100)+'%':'No size reduction');}status('');$('result').scrollIntoView({block:'nearest'});
  }catch(e){status(friendly(e),true)}finally{block(false)}
 };
+
+// Dedicated Sign PDF page reuses the same signing engine as the eight-tool homepage.
+if(document.body.dataset.initialMode==='sign')setMode('sign');
