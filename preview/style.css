@@ -216,3 +216,7 @@ body{background:#fff8ef;color:#302a1b}.top{display:none}.frame{width:min(1169px,
 .cleaned-reference-banner .banner-nav-mask,.cleaned-reference-banner .banner-buttons-mask{position:absolute;display:block;pointer-events:none;z-index:6;background:#fff8ef}
 .cleaned-reference-banner .banner-nav-mask{left:55.5%;top:0;width:44.5%;height:17%;background:linear-gradient(110deg,#fff8ef,#fff8ef 65%,#fdf5e9)}
 .cleaned-reference-banner .banner-buttons-mask{left:5%;top:74%;width:44%;height:19%;background:linear-gradient(100deg,#fff8ef,#fdf8ee)}
+
+/* Matching fluffy white kitten illustration for the eighth PDF tool. */
+.reference-tabs .ref-card-number .ref-card-art.number-fluffy-art{position:absolute!important;inset:3px 4px auto!important;width:calc(100% - 8px)!important;height:59%!important;display:flex!important;align-items:center!important;justify-content:center!important;overflow:hidden!important;background:none!important;pointer-events:none!important}
+.reference-tabs .ref-card-number .number-fluffy-art svg{display:block!important;width:100%!important;height:100%!important;overflow:visible!important}
