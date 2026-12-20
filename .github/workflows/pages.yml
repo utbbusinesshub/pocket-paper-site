@@ -25,9 +25,10 @@ jobs:
         run: npm install --no-audit --no-fund
       - name: Assemble public website
         run: |
-          mkdir -p dist/vendor dist/preview
+          mkdir -p dist/vendor dist/preview dist/sign-pdf
           cp index.html app.js pdf-core.mjs style.css icon.svg dist/
           cp preview/index.html preview/app.js preview/pdf-core.mjs preview/style.css dist/preview/
+          cp sign-pdf/index.html dist/sign-pdf/
           cp node_modules/pdf-lib/dist/pdf-lib.min.js dist/vendor/
           cp node_modules/pdfjs-dist/build/pdf.mjs dist/vendor/
           cp node_modules/pdfjs-dist/build/pdf.worker.mjs dist/vendor/
