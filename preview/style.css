@@ -220,3 +220,22 @@ body{background:#fff8ef;color:#302a1b}.top{display:none}.frame{width:min(1169px,
 /* Matching fluffy white kitten illustration for the eighth PDF tool. */
 .reference-tabs .ref-card-number .ref-card-art.number-fluffy-art{position:absolute!important;inset:3px 4px auto!important;width:calc(100% - 8px)!important;height:59%!important;display:flex!important;align-items:center!important;justify-content:center!important;overflow:hidden!important;background:none!important;pointer-events:none!important}
 .reference-tabs .ref-card-number .number-fluffy-art svg{display:block!important;width:100%!important;height:100%!important;overflow:visible!important}
+
+/* Eight supplied Pawper kitten images: 4x2 desktop grid, 2 columns mobile. */
+.reference-tabs{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:clamp(10px,1.5vw,24px)!important}
+.reference-tabs .ref-card{position:relative!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-end!important;min-width:0!important;min-height:0!important;aspect-ratio:0.94!important;border-radius:clamp(14px,2vw,27px)!important;overflow:hidden!important;padding:clamp(12px,1.7vw,24px)!important;text-align:center!important;box-sizing:border-box!important}
+.reference-tabs .ref-card .pawper-hd-art{position:absolute!important;left:7%!important;right:7%!important;top:9%!important;width:86%!important;height:59%!important;display:flex!important;align-items:center!important;justify-content:center!important;background:none!important;overflow:visible!important;pointer-events:none!important}
+.reference-tabs .ref-card .pawper-hd-art>img{width:100%!important;height:100%!important;object-fit:contain!important;display:block!important;filter:none!important}
+.reference-tabs .ref-card .pawper-hd-art>img[hidden]{display:none!important}
+.reference-tabs .ref-card .pawper-hd-fallback{display:flex!important;align-items:center!important;justify-content:center!important;width:100%!important;height:100%!important}
+.reference-tabs .ref-card .pawper-hd-fallback[hidden]{display:none!important}
+.reference-tabs .ref-card .pawper-hd-fallback .ref-card-art{position:static!important;inset:auto!important;width:100%!important;height:100%!important;display:flex!important;align-items:center!important;justify-content:center!important;background:none!important}
+.reference-tabs .ref-card .pawper-hd-fallback svg{width:100%!important;height:100%!important}
+.reference-tabs .ref-card strong{position:relative!important;z-index:2!important;font-size:clamp(13px,1.85vw,26px)!important;line-height:1.15!important;white-space:normal!important;margin:0!important}
+.reference-tabs .ref-card small{display:none!important}
+.reference-tabs .ref-card-merge,.reference-tabs .ref-card-compress,.reference-tabs .ref-card-photos{background:#e9eddc!important}
+.reference-tabs .ref-card-split,.reference-tabs .ref-card-organize{background:#f5e8d9!important}
+.reference-tabs .ref-card-word,.reference-tabs .ref-card-number{background:#f5e8eb!important}
+.reference-tabs .ref-card-sign{background:#e9eddc!important}
+.reference-tabs .ref-card[aria-pressed="true"]{background:#d1f49a!important;outline:2px solid #669c38!important;outline-offset:-2px!important}
+@media(max-width:650px){.reference-tabs{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}.reference-tabs .ref-card{aspect-ratio:.96!important;padding:10px!important}.reference-tabs .ref-card strong{font-size:clamp(12px,3.3vw,19px)!important}}
