@@ -1,9 +1,10 @@
-import {mergePdfs, organizePages, decoratePdf, pageSelection} from './pdf-core.mjs';
+import {mergePdfs, organizePages, decoratePdf, pageSelection, addPageNumbers} from './pdf-core.mjs';
 import * as pdfjs from '../vendor/pdf.mjs';
 pdfjs.GlobalWorkerOptions.workerSrc=new URL('../vendor/pdf.worker.mjs',import.meta.url).href;
 const $=id=>document.getElementById(id);
 const {PDFDocument,rgb,StandardFonts,degrees}=globalThis.PDFLib;
 const modes={
+ number:['Add Page Numbers','Choose how your PDF pages are numbered, then download the updated document.','Open a PDF','One unlocked PDF file','Choose a PDF','application/pdf,.pdf','Add Page Numbers'],
  word:['Word to PDF','Open a DOCX file, review the document, and save it as PDF using your browser.','Open Word document','DOCX file','Choose DOCX','application/vnd.openxmlformats-officedocument.wordprocessingml.document,.docx','Save as PDF'],
  compress:['Compress PDF','Reduce PDF file size on your device.','Open a PDF','One unlocked PDF file','Choose a PDF','application/pdf,.pdf','Compress PDF'],
  split:['Split PDF','Extract selected pages into a new PDF without changing the original.','Open a PDF','One unlocked PDF file','Choose a PDF','application/pdf,.pdf','Extract pages'],
@@ -26,11 +27,12 @@ function resetResult(){if(result){URL.revokeObjectURL(result.url);result=null}$(
 function button(label,title,click,disabled=false){const b=document.createElement('button');b.type='button';b.className='secondary';b.textContent=label;b.title=title;b.setAttribute('aria-label',title);b.onclick=click;b.disabled=disabled;return b}
 function drawList(){
  $('queue').hidden=!['photos','merge'].includes(mode)||!files.length;
- const ready=mode==='word'?false:mode==='sign'?Boolean(doc):['organize','split','compress'].includes(mode)?Boolean(source):Boolean(files.length);
+ const ready=mode==='word'?false:mode==='sign'?Boolean(doc):['organize','split','compress','number'].includes(mode)?Boolean(source):Boolean(files.length);
  $('compress-panel').hidden=mode!=='compress'||!ready;
+ $('number-panel').hidden=mode!=='number'||!ready;
  $('export').hidden=!ready;$('organize-panel').hidden=(mode!=='organize'&&mode!=='split')||!ready;
  $('page-rotation').closest('label').hidden=mode==='split';
- $('pdf-options').hidden=mode==='sign'||!ready;
+ $('pdf-options').hidden=mode==='sign'||mode==='number'||!ready;
  $('queue-title').textContent=mode==='photos'?'Page order':'File order';
  $('files').replaceChildren(...files.map((o,i)=>{
   const li=document.createElement('li');li.className='file';
@@ -105,14 +107,14 @@ async function add(all){
    $('word-preview').innerHTML=converted.value;
    $('word-panel').hidden=false;source=f;status('Review the document, then tap Print / Save as PDF.');
   }catch(e){status(friendly(e),true)}finally{block(false)}
- }else if(['organize','split','compress'].includes(mode)){
+ }else if(['organize','split','compress','number'].includes(mode)){
   block(true);status('Opening PDF…');
   try{
    const candidate=incoming[0], input=await PDFDocument.load(await candidate.arrayBuffer()), count=input.getPageCount();
    if(!count)throw Error('This PDF has no pages.');
    source=candidate;organizeCount=count;
    $('organize-info').textContent=candidate.name+' · '+count+' '+(count===1?'page':'pages');
-   $('filename').value=named(candidate.name)+(mode==='compress'?'-compressed':mode==='split'?'-extracted':'-organized');$('page-order').value='';if(mode!=='compress')void renderOrganizeThumbnails(candidate);$('page-rotation').value='0';drawList();status();
+   $('filename').value=named(candidate.name)+(mode==='compress'?'-compressed':mode==='split'?'-extracted':mode==='number'?'-numbered':'-organized');$('page-order').value='';if(mode!=='compress'&&mode!=='number')void renderOrganizeThumbnails(candidate);$('page-rotation').value='0';drawList();status();
   }catch(e){status(friendly(e),true)}finally{block(false)}
  }else if(mode==='sign'){
   block(true);status('Opening PDF…');
@@ -279,6 +281,8 @@ stampBox.onpointerup=stampBox.onpointercancel=stampBox.onlostpointercapture=()=>
 for(const id of ['sig-aspect','sig-height'])$(id).oninput=()=>{resetResult();showStamp()};
 $('size').oninput=()=>{if(busy)return;const s=stamps.get(pageNum);if(s){s.w=Number($('size').value)/100;resetResult();showStamp()}};
 $('remove-stamp').onclick=()=>{if(busy)return;stamps.delete(pageNum);resetResult();showStamp()};
+function updateNumberPreview(){const target=$('num-example-pages');if(!target)return;const count=organizeCount||5,first=Number($('num-first').value)||1,start=Number($('num-start').value)||0,t=$('num-template').value;target.replaceChildren();for(let i=1;i<=Math.min(5,count);i++){const el=document.createElement('div');el.className='num-example-page';const top=document.createElement('span');top.textContent='Page '+i;const n=document.createElement('strong');n.textContent=i<first?'—':t.replaceAll('{NUM}',String(start+i-first)).replaceAll('{COUNT}',String(count));n.style.color=$('num-color').value;el.append(top,n);target.append(el)}}
+for(const id of ['num-template','num-font','num-size','num-position','num-angle','num-color','num-margin-x','num-margin-y','num-first','num-start'])$(id).addEventListener('input',()=>{resetResult();updateNumberPreview()});
 $('page-numbers').onchange=()=>{$('number-settings').hidden=!$('page-numbers').checked;resetResult()};
 for(const id of ['page-start','page-position','watermark-text','page-rotation','page-order'])$(id).oninput=()=>{resetResult();if(id==='page-order'&&organizeCount){try{const n=pageSelection($('page-order').value.replace(/[–—]/g,'-'),organizeCount).length;status(n+' '+(n===1?'page':'pages')+' selected.')}catch{}}};
 $('filename').oninput=()=>{if(result){result.name=named($('filename').value||result.base)+'.pdf';$('download').download=result.name;result.file=new File([result.blob],result.name,{type:'application/pdf'});showResult()}};
@@ -334,7 +338,10 @@ $('generate').onclick=async()=>{
  block(true);status('Working on your device…');
  try{
   let output,base='pocket-paper';
-  if(mode==='compress'){
+  if(mode==='number'){
+   output=await PDFDocument.load(await source.arrayBuffer());base=named(source.name)+'-numbered';
+   await addPageNumbers(output,globalThis.PDFLib,{template:$('num-template').value,font:$('num-font').value,size:Number($('num-size').value),position:$('num-position').value,angle:Number($('num-angle').value),color:$('num-color').value,marginX:Number($('num-margin-x').value),marginY:Number($('num-margin-y').value),first:Number($('num-first').value),start:Number($('num-start').value)});
+  }else if(mode==='compress'){
    output=await compressPdf(source,$('compress-level').value);
    base=named(source.name)+'-compressed';
   }else if(mode==='photos'){
@@ -360,7 +367,7 @@ $('generate').onclick=async()=>{
     output.getPage(i-1).drawImage(ink,{x,y,width:Math.hypot(rx-x,ry-y),height:Math.hypot(tx-x,ty-y),rotate:degrees(view.rotation)});
    }
   }
-  if(mode!=='sign'&&mode!=='compress')await decoratePdf(output,globalThis.PDFLib,{numbering:$('page-numbers').checked,start:$('page-start').valueAsNumber,position:$('page-position').value,watermark:$('watermark-text').value.trim()});
+  if(mode!=='sign'&&mode!=='compress'&&mode!=='number')await decoratePdf(output,globalThis.PDFLib,{numbering:$('page-numbers').checked,start:$('page-start').valueAsNumber,position:$('page-position').value,watermark:$('watermark-text').value.trim()});
   const blob=new Blob([await output.save()],{type:'application/pdf'}),name=named($('filename').value||base)+'.pdf';
   result={blob,name,base,pages:output.getPageCount(),url:URL.createObjectURL(blob),file:new File([blob],name,{type:'application/pdf'})};
   showResult();if(mode==='compress'){$('result-info').textContent+=' · Original '+(source.size/1024/1024).toFixed(2)+' MB · '+(blob.size<source.size?'Saved '+Math.round((1-blob.size/source.size)*100)+'%':'No size reduction');}status('');$('result').scrollIntoView({block:'nearest'});
