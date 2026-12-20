@@ -209,3 +209,10 @@ body{background:#fff8ef;color:#302a1b}.top{display:none}.frame{width:min(1169px,
 .clean-pawper-copy{position:absolute;left:6.5%;top:29%;z-index:2}.clean-pawper-copy h1{color:#30371b!important;font-size:clamp(20px,5vw,67px)!important;line-height:1.08!important;margin:0 0 14px!important;letter-spacing:-.04em!important}.clean-pawper-copy p{color:#644a35!important;font-size:clamp(12px,2vw,27px)!important;line-height:1.4!important;max-width:none!important}
 .clean-pawper-cat{position:absolute;right:0;top:16%;width:53%;height:82%;overflow:visible;z-index:1}
 @media(max-width:520px){.clean-pawper-banner{aspect-ratio:1169/600!important}.clean-pawper-brand{top:4%}.clean-pawper-copy{top:34%;left:5%}.clean-pawper-copy h1{font-size:clamp(19px,5vw,28px)!important}.clean-pawper-copy p{font-size:clamp(10px,2.45vw,13px)!important}.clean-pawper-cat{width:54%;right:-2%;top:24%;height:72%}}
+
+/* Banner repair: use original artwork only; never layer duplicate text on screenshot. */
+.cleaned-reference-banner{position:relative!important;overflow:hidden!important;display:block!important;background:#fff8ef!important;padding:0!important;margin:0!important;aspect-ratio:auto!important;min-height:0!important}
+.cleaned-reference-banner .reference-banner-image{display:block!important;width:100%!important;height:auto!important;aspect-ratio:1169/1280!important;object-fit:cover!important;object-position:top center!important;clip-path:inset(0 0 60% 0)!important;margin-bottom:-65.7%!important}
+.cleaned-reference-banner .banner-nav-mask,.cleaned-reference-banner .banner-buttons-mask{position:absolute;display:block;pointer-events:none;z-index:6;background:#fff8ef}
+.cleaned-reference-banner .banner-nav-mask{left:55.5%;top:0;width:44.5%;height:17%;background:linear-gradient(110deg,#fff8ef,#fff8ef 65%,#fdf5e9)}
+.cleaned-reference-banner .banner-buttons-mask{left:5%;top:74%;width:44%;height:19%;background:linear-gradient(100deg,#fff8ef,#fdf8ee)}
