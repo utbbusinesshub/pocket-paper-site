@@ -239,3 +239,17 @@ body{background:#fff8ef;color:#302a1b}.top{display:none}.frame{width:min(1169px,
 .reference-tabs .ref-card-sign{background:#e9eddc!important}
 .reference-tabs .ref-card[aria-pressed="true"]{background:#d1f49a!important;outline:2px solid #669c38!important;outline-offset:-2px!important}
 @media(max-width:650px){.reference-tabs{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}.reference-tabs .ref-card{aspect-ratio:.96!important;padding:10px!important}.reference-tabs .ref-card strong{font-size:clamp(12px,3.3vw,19px)!important}}
+
+/* FIX 2026-12-21: reset legacy sprite offsets that hid uploaded HD kittens. */
+.reference-tabs .ref-card .ref-card-art.pawper-hd-art > img {
+ position:static!important;top:auto!important;left:auto!important;right:auto!important;bottom:auto!important;
+ inset:auto!important;transform:none!important;max-width:100%!important;
+ width:100%!important;height:100%!important;object-fit:contain!important;
+ margin:0!important;clip-path:none!important;mask-image:none!important;-webkit-mask-image:none!important;
+}
+.reference-tabs .ref-card .ref-card-art.pawper-hd-art {
+ inset:7% 7% auto!important;top:7%!important;left:7%!important;right:7%!important;
+ width:86%!important;height:66%!important;overflow:visible!important;
+ mask-image:none!important;-webkit-mask-image:none!important;
+}
+.reference-tabs .ref-card .ref-card-art.pawper-hd-art > img[hidden]{display:none!important}
