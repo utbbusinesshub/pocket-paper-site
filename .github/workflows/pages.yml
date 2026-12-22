@@ -27,7 +27,15 @@ jobs:
         run: |
           mkdir -p dist/vendor dist/preview dist/sign-pdf
           cp index.html app.js pdf-core.mjs style.css icon.svg dist/
-          printf 'pawperpdf.com\n' > dist/CNAME
+          printf 'www.pawperpdf.com\\n' > dist/CNAME
+          printf 'User-agent: *\\nAllow: /\\nSitemap: https://www.pawperpdf.com/sitemap.xml\\n' > dist/robots.txt
+          cat > dist/sitemap.xml <<'SITEMAP'
+          <?xml version="1.0" encoding="UTF-8"?>
+          <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+            <url><loc>https://www.pawperpdf.com/</loc></url>
+            <url><loc>https://www.pawperpdf.com/sign-pdf/</loc></url>
+          </urlset>
+          SITEMAP
           cp preview/index.html preview/app.js preview/pdf-core.mjs preview/style.css preview/sign-review.html preview/sign-review-app.js dist/preview/
           mkdir -p dist/preview/assets
           unzip -j -o preview/Pawper-HD-Cats-Integration.zip 'pawper-*.png' -d dist/preview/assets/
