@@ -384,4 +384,4 @@ $('generate').onclick=async()=>{
 };
 
 // Dedicated Sign PDF page reuses the same signing engine as the eight-tool homepage.
-if(document.body.dataset.initialMode==='sign')setMode('sign');
+if(modes[document.body.dataset.initialMode])setMode(document.body.dataset.initialMode);
