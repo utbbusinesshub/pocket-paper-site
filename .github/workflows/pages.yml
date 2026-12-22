@@ -27,6 +27,7 @@ jobs:
         run: |
           mkdir -p dist/vendor dist/preview dist/sign-pdf
           cp index.html app.js pdf-core.mjs style.css icon.svg dist/
+          printf 'pawperpdf.com\n' > dist/CNAME
           cp preview/index.html preview/app.js preview/pdf-core.mjs preview/style.css preview/sign-review.html preview/sign-review-app.js dist/preview/
           mkdir -p dist/preview/assets
           unzip -j -o preview/Pawper-HD-Cats-Integration.zip 'pawper-*.png' -d dist/preview/assets/
