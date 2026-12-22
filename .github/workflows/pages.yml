@@ -41,7 +41,10 @@ jobs:
           cp preview/pdf-core.mjs dist/pdf-core.mjs
           cp preview/app.js dist/app.js
           cp -R dist/preview/assets dist/assets
-          sed -i 's|../vendor/|./vendor/|g' dist/index.html dist/app.js
+          # Root homepage uses the same tested beta assets, avoiding stale legacy root scripts.
+          sed -i 's|href="style.css|href="preview/style.css|g; s|src="app.js|src="preview/app.js|g; s|src="assets/|src="preview/assets/|g; s|src="../vendor/|src="vendor/|g' dist/index.html
+          # Keep root app.js as a compatibility copy; beta JS resolves vendor paths from /preview/.
+          sed -i 's|../vendor/|./vendor/|g' dist/app.js
           cp preview/sign-review.html dist/sign-review.html
           cp preview/sign-review-app.js dist/sign-review-app.js
           sed -i 's|../vendor/|./vendor/|g; s|../icon.svg|icon.svg|g' dist/sign-review.html
