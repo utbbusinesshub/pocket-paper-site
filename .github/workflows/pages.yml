@@ -34,6 +34,13 @@ jobs:
           <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
             <url><loc>https://www.pawperpdf.com/</loc></url>
             <url><loc>https://www.pawperpdf.com/sign-pdf/</loc></url>
+            <url><loc>https://www.pawperpdf.com/compress-pdf/</loc></url>
+            <url><loc>https://www.pawperpdf.com/merge-pdf/</loc></url>
+            <url><loc>https://www.pawperpdf.com/split-pdf/</loc></url>
+            <url><loc>https://www.pawperpdf.com/word-to-pdf/</loc></url>
+            <url><loc>https://www.pawperpdf.com/photos-to-pdf/</loc></url>
+            <url><loc>https://www.pawperpdf.com/organize-pdf/</loc></url>
+            <url><loc>https://www.pawperpdf.com/add-page-numbers/</loc></url>
           </urlset>
           SITEMAP
           cp preview/index.html preview/app.js preview/pdf-core.mjs preview/style.css preview/sign-review.html preview/sign-review-app.js dist/preview/
@@ -57,6 +64,20 @@ jobs:
           cp preview/sign-review-app.js dist/sign-review-app.js
           sed -i 's|../vendor/|./vendor/|g; s|../icon.svg|icon.svg|g' dist/sign-review.html
           cp sign-pdf/index.html dist/sign-pdf/
+          mkdir -p dist/compress-pdf
+          cp compress-pdf/index.html dist/compress-pdf/
+          mkdir -p dist/merge-pdf
+          cp merge-pdf/index.html dist/merge-pdf/
+          mkdir -p dist/split-pdf
+          cp split-pdf/index.html dist/split-pdf/
+          mkdir -p dist/word-to-pdf
+          cp word-to-pdf/index.html dist/word-to-pdf/
+          mkdir -p dist/photos-to-pdf
+          cp photos-to-pdf/index.html dist/photos-to-pdf/
+          mkdir -p dist/organize-pdf
+          cp organize-pdf/index.html dist/organize-pdf/
+          mkdir -p dist/add-page-numbers
+          cp add-page-numbers/index.html dist/add-page-numbers/
           cp node_modules/pdf-lib/dist/pdf-lib.min.js dist/vendor/
           cp node_modules/pdfjs-dist/build/pdf.mjs dist/vendor/
           cp node_modules/pdfjs-dist/build/pdf.worker.mjs dist/vendor/
