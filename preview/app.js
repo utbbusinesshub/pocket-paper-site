@@ -54,7 +54,16 @@ function setMode(to){
  mode=to;const [h,d,l,i,p,a,g]=modes[mode];$('tool-title').textContent=h;$('tool-description').textContent=d;$('drop-label').textContent=l;$('drop-info').textContent=i;$('pick-label').textContent=p;$('pick').accept=a;$('pick').multiple=mode==='photos'||mode==='merge';$('camera-label').hidden=mode!=='photos';$('demo').hidden=mode!=='sign'&&mode!=='organize'&&mode!=='split';$('pdf-options').open=false;$('page-numbers').checked=false;$('number-settings').hidden=true;$('page-start').value='1';$('page-position').value='center';$('watermark-text').value='';$('generate').textContent=g;$('filename').value='';$('sign-panel').hidden=true;
  document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));drawList()
 }
-document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{
+  const selected=b.dataset.mode;
+  setMode(selected);
+  // Bring the selected tool's upload/work area into view, including Sign PDF.
+  // The signature editor itself becomes available after a PDF is uploaded.
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    const target=$('tool-title');
+    if(target)target.scrollIntoView({behavior:'smooth',block:'start'});
+  }));
+});
 function named(s){return (s||'pocket-paper').trim().replace(/\.pdf$/i,'').replace(/[\\/:*?"<>|\u0000-\u001f]/g,'-').trim().slice(0,100)||'pocket-paper'}
 function block(v){busy=v;for(const id of ['pick','camera','demo','generate','prev','next'])$(id).disabled=v;document.querySelectorAll('[data-mode]').forEach(b=>b.disabled=v);if(!v&&doc){$('prev').disabled=pageNum===1;$('next').disabled=pageNum===doc.numPages}}
 async function renderOrganizeThumbnails(file){
