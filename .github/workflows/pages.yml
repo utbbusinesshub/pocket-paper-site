@@ -34,6 +34,17 @@ jobs:
           test "$(find dist/preview/assets -maxdepth 1 -name 'pawper-*.png' | wc -l)" -eq 8
           unzip -j -o preview/Pawper-New-Hero-Upload.zip pawper-new-hero.jpg -d dist/preview/assets/
           test -s dist/preview/assets/pawper-new-hero.jpg
+          # Publish the approved Pawper beta design at the custom-domain homepage.
+          # Keep /preview/ available, and preserve the original PDF runtime in the repository.
+          cp preview/index.html dist/index.html
+          cp preview/style.css dist/style.css
+          cp preview/pdf-core.mjs dist/pdf-core.mjs
+          cp preview/app.js dist/app.js
+          cp -R dist/preview/assets dist/assets
+          sed -i 's|../vendor/|./vendor/|g' dist/index.html dist/app.js
+          cp preview/sign-review.html dist/sign-review.html
+          cp preview/sign-review-app.js dist/sign-review-app.js
+          sed -i 's|../vendor/|./vendor/|g; s|../icon.svg|icon.svg|g' dist/sign-review.html
           cp sign-pdf/index.html dist/sign-pdf/
           cp node_modules/pdf-lib/dist/pdf-lib.min.js dist/vendor/
           cp node_modules/pdfjs-dist/build/pdf.mjs dist/vendor/
