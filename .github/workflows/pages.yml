@@ -28,7 +28,7 @@ jobs:
           mkdir -p dist/vendor dist/preview dist/sign-pdf
           cp index.html app.js pdf-core.mjs style.css icon.svg dist/
           printf 'www.pawperpdf.com\\n' > dist/CNAME
-          printf 'User-agent: *\\nAllow: /\\nSitemap: https://www.pawperpdf.com/sitemap.xml\\n' > dist/robots.txt
+          printf 'User-agent: *\nAllow: /\nSitemap: https://www.pawperpdf.com/sitemap.xml\n' > dist/robots.txt
           cat > dist/sitemap.xml <<'SITEMAP'
           <?xml version="1.0" encoding="UTF-8"?>
           <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
