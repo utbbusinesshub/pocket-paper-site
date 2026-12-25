@@ -1,0 +1,374 @@
+{
+  "Choose which pages to keep": [
+    "Выберите страницы, которые нужно сохранить",
+    "Pilih halaman yang ingin dikekalkan"
+  ],
+  "Use page numbers and ranges, like 3, 1-2.": [
+    "Введите номера и диапазоны страниц, например 3, 1-2.",
+    "Gunakan nombor dan julat halaman, seperti 3, 1-2."
+  ],
+  "Enter page numbers from 1 to {n}.": [
+    "Введите номера страниц от 1 до {n}.",
+    "Masukkan nombor halaman dari 1 hingga {n}."
+  ],
+  "Page {n} appears more than once. List each page once.": [
+    "Страница {n} указана несколько раз. Укажите каждую страницу один раз.",
+    "Halaman {n} disenaraikan lebih daripada sekali. Senaraikan setiap halaman sekali sahaja."
+  ],
+  "Start numbering at a whole number from 1 to 99,999.": [
+    "Начальный номер должен быть целым числом от 1 до 99 999.",
+    "Mulakan penomboran dengan nombor bulat dari 1 hingga 99,999."
+  ],
+  "Use text supported by the PDF font, such as DRAFT or CONFIDENTIAL. Emoji and some alphabets are not supported.": [
+    "Используйте поддерживаемые шрифтом PDF символы, например DRAFT или CONFIDENTIAL. Эмодзи и некоторые алфавиты не поддерживаются.",
+    "Gunakan teks yang disokong oleh fon PDF, seperti DRAFT atau CONFIDENTIAL. Emoji dan beberapa abjad tidak disokong."
+  ],
+  "Start numbering on a page between 1 and {n}.": [
+    "Начните нумерацию со страницы от 1 до {n}.",
+    "Mulakan penomboran pada halaman antara 1 dan {n}."
+  ],
+  "Start at number must be between 0 and 999999.": [
+    "Начальный номер должен быть от 0 до 999999.",
+    "Nombor permulaan mesti antara 0 dan 999999."
+  ],
+  "Font size must be between 4 and 72 pt.": [
+    "Размер шрифта должен быть от 4 до 72 пт.",
+    "Saiz fon mesti antara 4 dan 72 pt."
+  ],
+  "Rotation must be between -180° and 180°.": [
+    "Угол поворота должен быть от −180° до 180°.",
+    "Putaran mesti antara -180° dan 180°."
+  ],
+  "Margins must be between 0 and 100 mm.": [
+    "Отступы должны быть от 0 до 100 мм.",
+    "Jidar mesti antara 0 dan 100 mm."
+  ],
+  "Choose a valid page number position.": [
+    "Выберите допустимое положение номера страницы.",
+    "Pilih kedudukan nombor halaman yang sah."
+  ],
+  "Use {NUM} or {COUNT} in the numbering template.": [
+    "Используйте {NUM} или {COUNT} в шаблоне нумерации.",
+    "Gunakan {NUM} atau {COUNT} dalam templat penomboran."
+  ],
+  "Choose a supported font.": [
+    "Выберите поддерживаемый шрифт.",
+    "Pilih fon yang disokong."
+  ],
+  "Choose a valid text color.": [
+    "Выберите допустимый цвет текста.",
+    "Pilih warna teks yang sah."
+  ],
+  "The selected PDF font cannot display some characters in the numbering template. Use standard Latin characters.": [
+    "Выбранный шрифт PDF не отображает некоторые символы шаблона. Используйте стандартные латинские символы.",
+    "Fon PDF terpilih tidak boleh memaparkan beberapa aksara dalam templat. Gunakan aksara Latin standard."
+  ],
+  "Page number does not fit on page {n}. Reduce font size or margins.": [
+    "Номер не помещается на странице {n}. Уменьшите размер шрифта или отступы.",
+    "Nombor halaman tidak muat pada halaman {n}. Kurangkan saiz fon atau jidar."
+  ],
+  "Choose how your PDF pages are numbered, then download the updated document.": [
+    "Настройте нумерацию страниц PDF, затем скачайте обновлённый документ.",
+    "Pilih cara halaman PDF dinomborkan, kemudian muat turun dokumen yang dikemas kini."
+  ],
+  "Open a DOCX file, review the document, and save it as PDF using your browser.": [
+    "Откройте DOCX, проверьте документ и сохраните его в PDF с помощью браузера.",
+    "Buka fail DOCX, semak dokumen dan simpan sebagai PDF menggunakan pelayar anda."
+  ],
+  "Open Word document": [
+    "Открыть документ Word",
+    "Buka dokumen Word"
+  ],
+  "DOCX file": [
+    "Файл DOCX",
+    "Fail DOCX"
+  ],
+  "Choose DOCX": [
+    "Выбрать DOCX",
+    "Pilih DOCX"
+  ],
+  "Save as PDF": [
+    "Сохранить как PDF",
+    "Simpan sebagai PDF"
+  ],
+  "Reduce PDF file size on your device.": [
+    "Уменьшите размер PDF на своём устройстве.",
+    "Kurangkan saiz fail PDF pada peranti anda."
+  ],
+  "Extract selected pages into a new PDF without changing the original.": [
+    "Извлеките выбранные страницы в новый PDF, не изменяя исходный файл.",
+    "Ekstrak halaman terpilih ke PDF baharu tanpa mengubah fail asal."
+  ],
+  "Extract pages": [
+    "Извлечь страницы",
+    "Ekstrak halaman"
+  ],
+  "Extract, remove, reorder, or rotate pages in an existing PDF.": [
+    "Извлеките, удалите, переставьте или поверните страницы PDF.",
+    "Ekstrak, padam, susun semula atau putar halaman dalam PDF sedia ada."
+  ],
+  "Save PDF": [
+    "Сохранить PDF",
+    "Simpan PDF"
+  ],
+  "Add your photos, put them in order, and save them as a single PDF.": [
+    "Добавьте фотографии, расположите их в нужном порядке и сохраните в одном PDF.",
+    "Tambah foto, susun mengikut turutan dan simpan sebagai satu PDF."
+  ],
+  "Add photos": [
+    "Добавить фото",
+    "Tambah foto"
+  ],
+  "JPG, PNG, or WebP": [
+    "JPG, PNG или WebP",
+    "JPG, PNG atau WebP"
+  ],
+  "Choose photos": [
+    "Выбрать фото",
+    "Pilih foto"
+  ],
+  "Create PDF": [
+    "Создать PDF",
+    "Cipta PDF"
+  ],
+  "Merge PDFs": [
+    "Объединить PDF",
+    "Gabungkan PDF"
+  ],
+  "Combine PDFs in the order shown. Pages in each file keep their original order.": [
+    "Объедините PDF в указанном порядке. Страницы внутри файлов сохранят порядок.",
+    "Gabungkan PDF mengikut turutan yang ditunjukkan. Halaman dalam setiap fail mengekalkan turutan asal."
+  ],
+  "Add PDF files": [
+    "Добавить PDF-файлы",
+    "Tambah fail PDF"
+  ],
+  "Unlocked PDF files": [
+    "PDF без защиты паролем",
+    "Fail PDF tanpa sekatan kata laluan"
+  ],
+  "Choose PDFs": [
+    "Выбрать PDF-файлы",
+    "Pilih fail PDF"
+  ],
+  "File order": [
+    "Порядок файлов",
+    "Susunan fail"
+  ],
+  "Move {name} up": [
+    "Переместить {name} вверх",
+    "Alihkan {name} ke atas"
+  ],
+  "Move {name} down": [
+    "Переместить {name} вниз",
+    "Alihkan {name} ke bawah"
+  ],
+  "Rotate {name}": [
+    "Повернуть {name}",
+    "Putar {name}"
+  ],
+  "Remove {name}": [
+    "Удалить {name}",
+    "Buang {name}"
+  ],
+  "Page {n}": [
+    "Страница {n}",
+    "Halaman {n}"
+  ],
+  "Move page {n} earlier": [
+    "Переместить страницу {n} раньше",
+    "Alihkan halaman {n} ke hadapan"
+  ],
+  "Move page {n} later": [
+    "Переместить страницу {n} позже",
+    "Alihkan halaman {n} ke belakang"
+  ],
+  "Remove page {n}": [
+    "Удалить страницу {n}",
+    "Buang halaman {n}"
+  ],
+  "Page previews loading…": [
+    "Загрузка миниатюр страниц…",
+    "Memuatkan pratonton halaman…"
+  ],
+  "Page previews unavailable: {error}": [
+    "Предпросмотр страниц недоступен: {error}",
+    "Pratonton halaman tidak tersedia: {error}"
+  ],
+  "Reading Word document…": [
+    "Чтение документа Word…",
+    "Membaca dokumen Word…"
+  ],
+  "Word converter could not load. Check your internet connection and reload.": [
+    "Не удалось загрузить конвертер Word. Проверьте подключение и обновите страницу.",
+    "Penukar Word gagal dimuatkan. Semak sambungan internet dan muat semula halaman."
+  ],
+  "Review the document, then tap Print / Save as PDF.": [
+    "Проверьте документ, затем нажмите «Печать / Сохранить как PDF».",
+    "Semak dokumen, kemudian tekan Cetak / Simpan sebagai PDF."
+  ],
+  "Some files were skipped. Use supported formats, up to 25 files and 80 MB total.": [
+    "Некоторые файлы пропущены. Используйте поддерживаемые форматы, максимум 25 файлов и 80 МБ суммарно.",
+    "Beberapa fail dilangkau. Gunakan format disokong, maksimum 25 fail dan jumlah 80 MB."
+  ],
+  "Image compression supports up to 120 pages. Try Preserve text and quality for larger documents.": [
+    "Сжатие изображений поддерживает до 120 страниц. Для более крупных документов выберите сохранение текста и качества.",
+    "Pemampatan imej menyokong sehingga 120 halaman. Cuba Kekalkan teks dan kualiti untuk dokumen yang lebih besar."
+  ],
+  "Compressing page {n} of {total}…": [
+    "Сжатие страницы {n} из {total}…",
+    "Memampatkan halaman {n} daripada {total}…"
+  ],
+  "Could not compress page {n}.": [
+    "Не удалось сжать страницу {n}.",
+    "Tidak dapat memampatkan halaman {n}."
+  ],
+  "Invalid photo size.": [
+    "Недопустимый размер фотографии.",
+    "Saiz foto tidak sah."
+  ],
+  "Could not convert photo.": [
+    "Не удалось преобразовать фото.",
+    "Tidak dapat menukar foto."
+  ],
+  "Could not read {name}. Try re-saving it as JPG or PNG.": [
+    "Не удалось прочитать {name}. Попробуйте сохранить файл в JPG или PNG.",
+    "Tidak dapat membaca {name}. Cuba simpan semula sebagai JPG atau PNG."
+  ],
+  "Enter the pages you want to extract, such as 2-4 or 1, 3.": [
+    "Введите страницы для извлечения, например 2-4 или 1, 3.",
+    "Masukkan halaman yang ingin diekstrak, seperti 2-4 atau 1, 3."
+  ],
+  "Add at least two PDFs to merge.": [
+    "Добавьте не менее двух PDF для объединения.",
+    "Tambah sekurang-kurangnya dua PDF untuk digabungkan."
+  ],
+  "Selected pages: {n}": [
+    "Выбрано страниц: {n}",
+    "Halaman dipilih: {n}"
+  ],
+  "Original {size} MB": [
+    "Исходный размер: {size} МБ",
+    "Asal: {size} MB"
+  ],
+  "Saved {n}%": [
+    "Уменьшение на {n}%",
+    "Penjimatan {n}%"
+  ],
+  "No size reduction": [
+    "Размер не уменьшился",
+    "Tiada pengurangan saiz"
+  ],
+  "About Pawper": [
+    "О Pawper",
+    "Tentang Pawper"
+  ],
+  "Pawper is a free, browser-based PDF toolkit. You can combine, split, compress, sign and organize PDFs, convert Word files, number pages, and turn photos into PDFs. Your files are processed on your device, not uploaded to a Pawper server.": [
+    "Pawper — бесплатные инструменты PDF в браузере. Объединяйте, разделяйте, сжимайте, подписывайте и упорядочивайте PDF, преобразуйте Word и фото в PDF и нумеруйте страницы. Файлы обрабатываются на вашем устройстве, без загрузки на сервер Pawper.",
+    "Pawper ialah kit alat PDF percuma dalam pelayar. Gabungkan, pisahkan, mampatkan, tandatangan dan susun PDF, tukar fail Word, nomborkan halaman dan tukar foto kepada PDF. Fail diproses pada peranti anda, bukan dimuat naik ke pelayan Pawper."
+  ],
+  "Pawper Help": [
+    "Помощь Pawper",
+    "Bantuan Pawper"
+  ],
+  "Choose a PDF tool, add your files, adjust the available options, then select Create PDF or the tool’s action button. Download the result before leaving the page. For Photos to PDF, tap Choose photos or Take a photo. Some conversion and compression options may affect text or formatting.": [
+    "Выберите инструмент PDF, добавьте файлы, настройте параметры и нажмите «Создать PDF» или кнопку действия. Скачайте результат перед выходом. Для фото нажмите «Выбрать фото» или «Сделать фото». Некоторые способы преобразования и сжатия могут влиять на текст или оформление.",
+    "Pilih alat PDF, tambah fail, laraskan pilihan dan pilih Cipta PDF atau butang tindakan alat. Muat turun hasil sebelum meninggalkan halaman. Untuk Foto ke PDF, tekan Pilih foto atau Ambil foto. Sesetengah pilihan penukaran dan pemampatan mungkin mempengaruhi teks atau pemformatan."
+  ],
+  "Pocket Paper sample": [
+    "Учебный PDF Pawper",
+    "PDF contoh Pawper"
+  ],
+  "Practice document - page {n} of 2": [
+    "Учебный документ — страница {n} из 2",
+    "Dokumen latihan - halaman {n} daripada 2"
+  ],
+  "This is a fictional document for trying the signing tool.": [
+    "Это вымышленный документ для проверки инструмента подписи.",
+    "Ini dokumen rekaan untuk mencuba alat tandatangan."
+  ],
+  "Signature": [
+    "Подпись",
+    "Tandatangan"
+  ],
+  "Related PDF tools": [
+    "Другие инструменты PDF",
+    "Alat PDF berkaitan"
+  ],
+  "When to use Sign PDF": [
+    "Когда нужно подписать PDF",
+    "Bila menggunakan Tandatangan PDF"
+  ],
+  "Sign forms and other PDFs on your phone or computer without printing. Add a visible handwritten or image-based signature, then save a separate signed copy.": [
+    "Подписывайте формы и другие PDF на телефоне или компьютере без печати. Добавьте видимую рукописную подпись или её изображение и сохраните отдельно подписанную копию.",
+    "Tandatangan borang dan PDF lain pada telefon atau komputer tanpa mencetak. Tambah tandatangan tulisan tangan atau imej yang boleh dilihat, kemudian simpan salinan bertandatangan berasingan."
+  ],
+  "When to use Compress PDF": [
+    "Когда нужно сжать PDF",
+    "Bila menggunakan Mampatkan PDF"
+  ],
+  "Reduce PDF attachment size before sending documents by email. Preserve text and quality when searchability matters; stronger image compression may flatten pages.": [
+    "Уменьшите размер PDF-вложения перед отправкой документа по электронной почте. Сохраняйте текст и качество, если важен поиск; более сильное сжатие может преобразовать страницы в изображения.",
+    "Kurangkan saiz lampiran PDF sebelum menghantar dokumen melalui e-mel. Kekalkan teks dan kualiti apabila kebolehcarian penting; pemampatan imej lebih tinggi mungkin meratakan halaman."
+  ],
+  "When to use Merge PDF": [
+    "Когда нужно объединить PDF",
+    "Bila menggunakan Gabungkan PDF"
+  ],
+  "Combine several PDFs into one file for sharing or archiving. Arrange the files before merging; the pages inside each file stay in their original order.": [
+    "Объедините несколько PDF в один файл для отправки или архива. Расположите файлы по порядку; страницы внутри каждого сохранят исходную последовательность.",
+    "Gabungkan beberapa PDF menjadi satu fail untuk perkongsian atau arkib. Susun fail sebelum menggabungkan; halaman dalam setiap fail mengekalkan turutan asal."
+  ],
+  "When to use Split PDF": [
+    "Когда нужно разделить PDF",
+    "Bila menggunakan Pisahkan PDF"
+  ],
+  "Extract a single page or selected page ranges when you only need part of a document. Your original PDF remains unchanged.": [
+    "Извлеките одну страницу или диапазоны, если нужна только часть документа. Исходный PDF не изменяется.",
+    "Ekstrak satu halaman atau julat halaman terpilih apabila anda hanya memerlukan sebahagian dokumen. PDF asal anda tidak berubah."
+  ],
+  "When to use Word to PDF": [
+    "Когда нужно преобразовать Word в PDF",
+    "Bila menggunakan Word ke PDF"
+  ],
+  "Convert DOCX documents without Microsoft Word. Check the browser preview before using Print / Save as PDF because complex layouts and fonts may differ.": [
+    "Преобразуйте DOCX без Microsoft Word. Перед выбором «Печать / Сохранить как PDF» проверьте предпросмотр: сложное оформление и шрифты могут отличаться.",
+    "Tukar dokumen DOCX tanpa Microsoft Word. Semak pratonton pelayar sebelum menggunakan Cetak / Simpan sebagai PDF kerana susun atur kompleks dan fon mungkin berbeza."
+  ],
+  "When to use Photos to PDF": [
+    "Когда нужно преобразовать фото в PDF",
+    "Bila menggunakan Foto ke PDF"
+  ],
+  "Turn scanned pages, receipts, or photos into a single PDF. Select JPG, PNG, or WebP images and arrange or rotate them before saving.": [
+    "Преобразуйте сканы, квитанции или фотографии в один PDF. Выберите JPG, PNG или WebP, расположите и поверните их перед сохранением.",
+    "Tukar halaman imbasan, resit atau foto menjadi satu PDF. Pilih imej JPG, PNG atau WebP, susun atau putarkannya sebelum menyimpan."
+  ],
+  "When to use Organize PDF": [
+    "Когда нужно упорядочить PDF",
+    "Bila menggunakan Susun PDF"
+  ],
+  "Reorder pages, rotate sideways pages, or keep only the pages you need. Save the reorganized pages as a new PDF without altering the original.": [
+    "Переставьте и поверните страницы или сохраните только нужные. Создайте новый PDF, не изменяя исходный документ.",
+    "Susun semula halaman, putar halaman mengiring atau kekalkan halaman yang diperlukan sahaja. Simpan halaman yang disusun semula sebagai PDF baharu tanpa mengubah asal."
+  ],
+  "When to use Add Page Numbers": [
+    "Когда нужна нумерация страниц",
+    "Bila menggunakan Nomborkan halaman"
+  ],
+  "Number reports or multi-page documents with a chosen format, starting page, position, and margins. Existing page numbers are not removed.": [
+    "Пронумеруйте отчёты и многостраничные документы, выбрав формат, начальную страницу, положение и отступы. Существующие номера не удаляются.",
+    "Nomborkan laporan atau dokumen berbilang halaman dengan format, halaman permulaan, kedudukan dan jidar pilihan anda. Nombor halaman sedia ada tidak dibuang."
+  ],
+  "Your everyday PDF toolkit": [
+    "Инструменты PDF на каждый день",
+    "Kit alat PDF harian anda"
+  ],
+  "Changing language reloads the page. Download your result first; the selected files will be cleared. Continue?": [
+    "Смена языка перезагрузит страницу. Сначала скачайте результат: выбранные файлы будут сброшены. Продолжить?",
+    "Menukar bahasa akan memuat semula halaman. Muat turun hasil dahulu; fail yang dipilih akan dikosongkan. Teruskan?"
+  ],
+  "Please wait until processing is finished.": [
+    "Дождитесь окончания обработки.",
+    "Tunggu sehingga pemprosesan selesai."
+  ]
+}

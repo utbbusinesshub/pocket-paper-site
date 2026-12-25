@@ -1,0 +1,11 @@
+@font-face{font-family:"Pawper Locale Onest";src:url("home-assets/onest.woff2") format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Pawper Locale Golos";src:url("home-assets/golos-text.woff2") format("woff2");font-weight:400 900;font-display:swap}
+.sign-landing{font-family:"Pawper Locale Golos",system-ui,sans-serif}
+.sign-landing-heading h1{font-family:"Pawper Locale Onest",system-ui,sans-serif}
+.pawper-locale-nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:.86rem;margin:10px 0}
+.pawper-locale-nav a{min-height:44px;display:inline-flex;align-items:center;justify-content:center;padding:7px 12px;border:1px solid #dfdacb;background:#fffaf4;border-radius:10px;text-decoration:none;color:#405b3b}
+.pawper-locale-nav a[aria-current="page"],.pawper-home-language-menu a[aria-current="page"]{background:#e5edd8;font-weight:650;color:#31482d}
+.pawper-locale-nav a:hover,.pawper-home-language-menu a:hover{text-decoration:underline}
+html[lang="ru"] .reference-tabs .ref-card strong,html[lang="ms"] .reference-tabs .ref-card strong{font-family:"Pawper Locale Golos",system-ui,sans-serif;font-size:clamp(12px,1.7vw,23px)!important;overflow-wrap:anywhere}
+html[lang="ru"] .pawper-home-description,html[lang="ms"] .pawper-home-description{max-width:48ch}
+@media(max-width:530px){.pawper-locale-nav{gap:5px}.pawper-locale-nav a{padding:7px 9px}.pawper-home-links{gap:6px;max-width:100%}.pawper-home-nav{width:calc(100% - 18px);flex-wrap:wrap}.pawper-home-links>a,.pawper-home-links>button{max-width:85px;text-align:center;line-height:1.2}.pawper-home-actions{gap:6px}.pawper-home-copy h1{overflow-wrap:anywhere}html[lang="ru"] .reference-tabs .ref-card strong,html[lang="ms"] .reference-tabs .ref-card strong{font-size:clamp(12px,3.3vw,19px)!important}}
