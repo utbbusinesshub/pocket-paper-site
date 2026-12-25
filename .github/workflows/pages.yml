@@ -96,6 +96,8 @@ jobs:
           cp -R node_modules/pdfjs-dist/standard_fonts dist/vendor/
           cp node_modules/pdfjs-dist/LICENSE dist/vendor/PDFJS-LICENSE
           cp node_modules/pdf-lib/LICENSE.md dist/vendor/PDFLIB-LICENSE.md
+          cp preview/site-locales.css dist/preview/
+          python3 scripts/localize.py dist
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
