@@ -7,6 +7,10 @@
   <meta name="description" content="Sign a PDF on your phone or computer. Draw and place your signature, then download a signed copy. No printer or account needed.">
   <title>Sign PDF Online Free | PawperPDF</title>
   <link rel="canonical" href="https://www.pawperpdf.com/sign-pdf/">
+  <link rel="alternate" hreflang="en" href="https://www.pawperpdf.com/sign-pdf/">
+  <link rel="alternate" hreflang="ms" href="https://www.pawperpdf.com/ms/tandatangan-pdf/">
+  <link rel="alternate" hreflang="ru" href="https://www.pawperpdf.com/ru/podpisat-pdf/">
+  <link rel="alternate" hreflang="x-default" href="https://www.pawperpdf.com/sign-pdf/">
   <meta name="robots" content="index,follow">
   <link rel="icon" href="../icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../preview/style.css?v=20261225-faq1">
@@ -17,6 +21,9 @@
       display: inline-flex; align-items: center; gap: .45rem;
       min-height: 44px; margin-bottom: 4px; font-size: .9rem;
     }
+      .sign-language-nav {display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; margin: 0 0 .4rem; font-size: .9rem}
+    .sign-language-nav a {display:inline-flex; align-items:center; min-height:44px; padding: 0 .25rem}
+    .sign-language-nav a[aria-current="page"] {font-weight: 700; text-decoration: none}
   </style>
 </head>
 <body class="sign-landing" data-initial-mode="sign">
@@ -27,6 +34,7 @@
   </header>
   <main class="frame">
     <header class="sign-landing-heading">
+      <nav class="sign-language-nav" aria-label="Language"><a href="/sign-pdf/" lang="en" hreflang="en" aria-current="page">English</a> · <a href="/ms/tandatangan-pdf/" lang="ms" hreflang="ms">Bahasa Melayu</a> · <a href="/ru/podpisat-pdf/" lang="ru" hreflang="ru">Русский</a></nav>
       <a class="sign-tools-link sign-tools-back" href="../preview/#pdf-tools"><span aria-hidden="true">←</span> All PDF tools</a>
       <h1>Sign a PDF Online</h1>
       <p>Draw your signature on your phone or computer. No printer needed.</p>
@@ -67,6 +75,6 @@
 <section class="pawper-faq" id="pawper-faq" aria-labelledby="pawper-faq-title"><h2 id="pawper-faq-title">Frequently asked questions</h2><details class="pawper-faq-item"><summary>How can I sign a PDF online for free?</summary><div class="pawper-faq-answer"><p>Open your PDF in PawperPDF, draw your signature, place it on the document, adjust its size and download the signed copy. No account is required.</p></div></details><details class="pawper-faq-item"><summary>How do I sign a PDF without printing or scanning it?</summary><div class="pawper-faq-answer"><p>Use PawperPDF to add your handwritten signature directly to the PDF. You can draw it on your screen or select a signature image from your device.</p></div></details><details class="pawper-faq-item"><summary>Can I sign a PDF on my phone?</summary><div class="pawper-faq-answer"><p>Open PawperPDF in your mobile browser, choose your PDF, draw your signature with your finger and place it on the appropriate page.</p></div></details><details class="pawper-faq-item"><summary>Can I add a picture of my signature to a PDF?</summary><div class="pawper-faq-answer"><p>Yes. Choose a JPG, PNG or WebP signature image from your device and position it on the PDF. You can also adjust the signature's size.</p></div></details><details class="pawper-faq-item"><summary>Is this a certificate-based digital signature?</summary><div class="pawper-faq-answer"><p>No. PawperPDF adds a visible handwritten or image-based signature. It does not create a cryptographic digital signature or verify the signer's identity.</p></div></details></section>
 </main>
   <script defer src="../vendor/pdf-lib.min.js"></script>
-  <script type="module" src="../preview/app.js?v=20261221-sign-page1"></script>
+  <script type="module" src="../preview/app.js?v=20261225-sign-local1"></script>
 </body>
 </html>
