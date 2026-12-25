@@ -98,6 +98,7 @@ jobs:
           cp node_modules/pdf-lib/LICENSE.md dist/vendor/PDFLIB-LICENSE.md
           cp preview/site-locales.css dist/preview/
           python3 scripts/localize.py dist
+          python3 scripts/pwa.py dist
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
