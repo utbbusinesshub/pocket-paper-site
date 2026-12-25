@@ -3,6 +3,65 @@ import * as pdfjs from '../vendor/pdf.mjs';
 pdfjs.GlobalWorkerOptions.workerSrc=new URL('../vendor/pdf.worker.mjs',import.meta.url).href;
 const $=id=>document.getElementById(id);
 const {PDFDocument,rgb,StandardFonts,degrees}=globalThis.PDFLib;
+// Only the dedicated localized signing pages opt into these strings.
+const signLocale = document.body.dataset.initialMode==='sign' && ['ms','ru'].includes(document.body.dataset.signLocale) ? document.body.dataset.signLocale : 'en';
+const signStrings = {
+  "ms": {
+    "Sign a PDF": "Tandatangan PDF",
+    "Open a PDF, draw a signature, and place it on the pages you want to sign.": "Buka PDF, lukis tandatangan, dan letakkannya pada halaman yang ingin anda tandatangani.",
+    "Open a PDF": "Buka PDF",
+    "One unlocked PDF file": "Satu fail PDF tanpa sekatan kata laluan",
+    "Choose a PDF": "Pilih PDF",
+    "Save signed PDF": "Simpan PDF yang ditandatangani",
+    "No supported files selected. Use the listed formats, up to 35 MB per file.": "Tiada fail yang disokong dipilih. Gunakan format yang disenaraikan, sehingga 35 MB setiap fail.",
+    "This PDF is password-protected. Open an unlocked copy and try again.": "PDF ini dilindungi kata laluan. Buka salinan yang tidak dikunci dan cuba lagi.",
+    "This PDF could not be opened. Try a fresh copy of the file.": "PDF ini tidak dapat dibuka. Cuba salinan fail yang lain.",
+    "Something went wrong. Please try again.": "Ralat berlaku. Sila cuba lagi.",
+    "Opening PDF…": "Membuka PDF…",
+    "This PDF has no pages.": "PDF ini tidak mempunyai halaman.",
+    "Choose a PNG, JPG or WebP signature image under 15 MB.": "Pilih imej tandatangan PNG, JPG atau WebP di bawah 15 MB.",
+    "Could not read signature photo.": "Gambar tandatangan tidak dapat dibaca.",
+    "No clear signature detected. Try stronger lighting or darker ink.": "Tandatangan yang jelas tidak dikesan. Cuba pencahayaan lebih terang atau dakwat lebih gelap.",
+    "Could not isolate signature strokes.": "Garisan tandatangan tidak dapat diasingkan.",
+    "Background removed. Tap the PDF page to preview your signature.": "Latar belakang dibuang. Ketik halaman PDF untuk melihat pratonton tandatangan.",
+    "Original image selected. Tap the PDF page to preview.": "Imej asal dipilih. Ketik halaman PDF untuk pratonton.",
+    "Create or select a signature above, then tap the page to place it.": "Cipta atau pilih tandatangan di atas, kemudian ketik halaman untuk meletakkannya.",
+    "Sharing isn’t available here. Download the PDF instead.": "Perkongsian tidak tersedia di sini. Muat turun PDF sebagai gantinya.",
+    "Place your signature on at least one page before saving.": "Letakkan tandatangan pada sekurang-kurangnya satu halaman sebelum menyimpan.",
+    "Working on your device…": "Memproses pada peranti anda…"
+  },
+  "ru": {
+    "Sign a PDF": "Подписать PDF",
+    "Open a PDF, draw a signature, and place it on the pages you want to sign.": "Откройте PDF, нарисуйте подпись и разместите её на нужных страницах.",
+    "Open a PDF": "Открыть PDF",
+    "One unlocked PDF file": "Один PDF-файл без защиты паролем",
+    "Choose a PDF": "Выбрать PDF",
+    "Save signed PDF": "Сохранить подписанный PDF",
+    "No supported files selected. Use the listed formats, up to 35 MB per file.": "Не выбраны поддерживаемые файлы. Используйте указанные форматы, до 35 МБ на файл.",
+    "This PDF is password-protected. Open an unlocked copy and try again.": "PDF защищён паролем. Откройте незаблокированную копию и попробуйте снова.",
+    "This PDF could not be opened. Try a fresh copy of the file.": "Не удалось открыть PDF. Попробуйте другую копию файла.",
+    "Something went wrong. Please try again.": "Произошла ошибка. Попробуйте снова.",
+    "Opening PDF…": "Открытие PDF…",
+    "This PDF has no pages.": "В PDF нет страниц.",
+    "Choose a PNG, JPG or WebP signature image under 15 MB.": "Выберите изображение подписи PNG, JPG или WebP размером менее 15 МБ.",
+    "Could not read signature photo.": "Не удалось прочитать фото подписи.",
+    "No clear signature detected. Try stronger lighting or darker ink.": "Чёткая подпись не найдена. Попробуйте более яркое освещение или более тёмные чернила.",
+    "Could not isolate signature strokes.": "Не удалось выделить линии подписи.",
+    "Background removed. Tap the PDF page to preview your signature.": "Фон удалён. Нажмите на страницу PDF, чтобы увидеть подпись.",
+    "Original image selected. Tap the PDF page to preview.": "Выбрано исходное изображение. Нажмите на страницу PDF для предпросмотра.",
+    "Create or select a signature above, then tap the page to place it.": "Создайте или выберите подпись выше, затем нажмите на страницу для её размещения.",
+    "Sharing isn’t available here. Download the PDF instead.": "Здесь нельзя поделиться файлом. Скачайте PDF.",
+    "Place your signature on at least one page before saving.": "Разместите подпись хотя бы на одной странице перед сохранением.",
+    "Working on your device…": "Обработка на вашем устройстве…"
+  }
+};
+const t = s => signStrings[signLocale]?.[s] ?? s;
+const pageLabel = (current,total) => signLocale==='ms' ? 'Halaman '+current+' daripada '+total : signLocale==='ru' ? 'Страница '+current+' из '+total : 'Page '+current+' of '+total;
+function pageUnit(n) {
+  if(signLocale==='ms')return 'halaman';
+  if(signLocale==='ru')return ({one:'страница',few:'страницы',many:'страниц',other:'страницы'})[new Intl.PluralRules('ru').select(n)];
+  return n===1?'page':'pages';
+}
 const modes={
  number:['Add Page Numbers','Choose how your PDF pages are numbered, then download the updated document.','Open a PDF','One unlocked PDF file','Choose a PDF','application/pdf,.pdf','Add Page Numbers'],
  word:['Word to PDF','Open a DOCX file, review the document, and save it as PDF using your browser.','Open Word document','DOCX file','Choose DOCX','application/vnd.openxmlformats-officedocument.wordprocessingml.document,.docx','Save as PDF'],
@@ -21,8 +80,8 @@ const inkColor=()=> $('sig-color').value;
 const rel=name=>new URL('../vendor/'+name,import.meta.url).href;
 function pdfPreview(bytes){return pdfjs.getDocument({data:bytes,isEvalSupported:false,enableXfa:false,useSystemFonts:true,cMapUrl:rel('cmaps/'),cMapPacked:true,standardFontDataUrl:rel('standard_fonts/')}).promise}
 const valid=(f,kind)=>kind==='word'?/\.docx$/i.test(f.name):kind==='photos'?(/\.(png|webp|jpe?g)$/i.test(f.name)||/^image\/(png|jpeg|webp)$/.test(f.type)):(f.type==='application/pdf'||/\.pdf$/i.test(f.name));
-function status(s='',error=false){$('status').textContent=s;$('status').classList.toggle('error',error)}
-function friendly(e){return /password|encrypt/i.test(e?.message||'')?'This PDF is password-protected. Open an unlocked copy and try again.':/invalid pdf|no pdf header|invalid object|formaterror/i.test(e?.message||'')?'This PDF could not be opened. Try a fresh copy of the file.':e?.message||'Something went wrong. Please try again.'}
+function status(s='',error=false){$('status').textContent=t(s);$('status').classList.toggle('error',error)}
+function friendly(e){return /password|encrypt/i.test(e?.message||'')?'This PDF is password-protected. Open an unlocked copy and try again.':/invalid pdf|no pdf header|invalid object|formaterror/i.test(e?.message||'')?'This PDF could not be opened. Try a fresh copy of the file.':signLocale==='en'?(e?.message||'Something went wrong. Please try again.'):(Object.hasOwn(signStrings[signLocale],e?.message||'')?e.message:'Something went wrong. Please try again.')}
 function resetResult(){if(result){URL.revokeObjectURL(result.url);result=null}$('result').hidden=true;$('download').removeAttribute('href');status()}
 function button(label,title,click,disabled=false){const b=document.createElement('button');b.type='button';b.className='secondary';b.textContent=label;b.title=title;b.setAttribute('aria-label',title);b.onclick=click;b.disabled=disabled;return b}
 function drawList(){
@@ -51,7 +110,7 @@ function setMode(to){
  resetResult();for(const o of files)if(o.url)URL.revokeObjectURL(o.url);files=[];source=null;organizeCount=0;
  if(doc){void doc.destroy();doc=null}viewport=null;stamps.clear();strokes=[];drawing=null;signatureCache=null;
  $('word-panel').hidden=true;$('word-preview').replaceChildren();
- mode=to;const [h,d,l,i,p,a,g]=modes[mode];$('tool-title').textContent=h;$('tool-description').textContent=d;$('drop-label').textContent=l;$('drop-info').textContent=i;$('pick-label').textContent=p;$('pick').accept=a;$('pick').multiple=mode==='photos'||mode==='merge';$('camera-label').hidden=mode!=='photos';$('demo').hidden=mode!=='sign'&&mode!=='organize'&&mode!=='split';$('pdf-options').open=false;$('page-numbers').checked=false;$('number-settings').hidden=true;$('page-start').value='1';$('page-position').value='center';$('watermark-text').value='';$('generate').textContent=g;$('filename').value='';$('sign-panel').hidden=true;
+ mode=to;const [h,d,l,i,p,a,g]=modes[mode];$('tool-title').textContent=t(h);$('tool-description').textContent=t(d);$('drop-label').textContent=t(l);$('drop-info').textContent=t(i);$('pick-label').textContent=t(p);$('pick').accept=a;$('pick').multiple=mode==='photos'||mode==='merge';$('camera-label').hidden=mode!=='photos';$('demo').hidden=mode!=='sign'&&mode!=='organize'&&mode!=='split';$('pdf-options').open=false;$('page-numbers').checked=false;$('number-settings').hidden=true;$('page-start').value='1';$('page-position').value='center';$('watermark-text').value='';$('generate').textContent=t(g);$('filename').value='';$('sign-panel').hidden=true;
  document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));drawList()
 }
 document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{
@@ -168,7 +227,7 @@ async function renderPage(){
  preview.width=Math.round(viewport.width);preview.height=Math.round(viewport.height);
  $('preview-page').style.width='min(100%, '+Math.round(viewport.width)+'px)';
  await p.render({canvasContext:preview.getContext('2d',{alpha:false}),viewport}).promise;
- $('page-no').textContent='Page '+pageNum+' of '+doc.numPages;showStamp()
+ $('page-no').textContent=pageLabel(pageNum,doc.numPages);showStamp()
 }
 async function flip(delta){
  if(busy||!doc||pageNum+delta<1||pageNum+delta>doc.numPages)return;
@@ -334,7 +393,7 @@ async function imageFile(f,rotation){
  }catch{throw Error('Could not read '+f.name+'. Try re-saving it as JPG or PNG.')}finally{URL.revokeObjectURL(url)}
 }
 function showResult(){
- $('result-info').textContent=result.name+' · '+result.pages+' '+(result.pages===1?'page':'pages')+' · '+Math.max(1,Math.round(result.blob.size/1024))+' KB';
+ $('result-info').textContent=result.name+' · '+result.pages+' '+pageUnit(result.pages)+' · '+Math.max(1,Math.round(result.blob.size/1024))+' KB';
  $('download').href=result.url;$('download').download=result.name;
  $('share').hidden=!navigator.canShare?.({files:[result.file]});$('result').hidden=false;
 }
