@@ -270,3 +270,13 @@ body{background:#fff8ef;color:#302a1b}.top{display:none}.frame{width:min(1169px,
 .sig-clear-row{width:min(100%,440px);margin:12px auto 0;display:flex;justify-content:flex-end;align-items:center}
 .sig-clear-row #clear-sig{font-size:.88rem;white-space:nowrap}
 .sig-clear-row + #sig-pad-wrap{margin-top:10px}
+
+/* Search-helpful tool context: simple, responsive, unobtrusive text links. */
+.seo-tool-context{max-width:880px;margin:28px auto 16px;padding:0 16px;color:var(--ink)}
+.seo-tool-context h2{font-size:1.25rem;line-height:1.35;margin:0 0 10px}
+.seo-tool-context p{line-height:1.65;margin:0 0 14px;color:var(--muted)}
+.seo-tool-context h3{font-size:1rem;margin:0 0 10px}
+.seo-tool-context nav{display:flex;flex-wrap:wrap;gap:10px 20px}
+.seo-tool-context nav a{display:inline-block;line-height:1.5;min-height:32px;text-underline-offset:3px}
+.seo-tool-context nav a:focus-visible{outline:3px solid var(--green);outline-offset:3px}
+@media(max-width:530px){.seo-tool-context{margin:24px auto 12px;padding:0 14px}.seo-tool-context nav{gap:10px 14px}}
