@@ -34,6 +34,8 @@ jobs:
           <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
             <url><loc>https://www.pawperpdf.com/</loc></url>
             <url><loc>https://www.pawperpdf.com/sign-pdf/</loc></url>
+            <url><loc>https://www.pawperpdf.com/ms/tandatangan-pdf/</loc></url>
+            <url><loc>https://www.pawperpdf.com/ru/podpisat-pdf/</loc></url>
             <url><loc>https://www.pawperpdf.com/compress-pdf/</loc></url>
             <url><loc>https://www.pawperpdf.com/merge-pdf/</loc></url>
             <url><loc>https://www.pawperpdf.com/split-pdf/</loc></url>
@@ -64,6 +66,9 @@ jobs:
           cp preview/sign-review-app.js dist/sign-review-app.js
           sed -i 's|../vendor/|./vendor/|g; s|../icon.svg|icon.svg|g' dist/sign-review.html
           cp sign-pdf/index.html dist/sign-pdf/
+          mkdir -p dist/ms/tandatangan-pdf dist/ru/podpisat-pdf
+          cp ms/tandatangan-pdf/index.html dist/ms/tandatangan-pdf/
+          cp ru/podpisat-pdf/index.html dist/ru/podpisat-pdf/
           mkdir -p dist/compress-pdf
           cp compress-pdf/index.html dist/compress-pdf/
           mkdir -p dist/merge-pdf
