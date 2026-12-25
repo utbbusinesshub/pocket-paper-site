@@ -45,12 +45,16 @@ jobs:
             <url><loc>https://www.pawperpdf.com/add-page-numbers/</loc></url>
           </urlset>
           SITEMAP
-          cp preview/index.html preview/app.js preview/pdf-core.mjs preview/style.css preview/sign-review.html preview/sign-review-app.js dist/preview/
+          cp preview/index.html preview/app.js preview/pdf-core.mjs preview/style.css preview/home-hero.css preview/sign-review.html preview/sign-review-app.js dist/preview/
           mkdir -p dist/preview/assets
           unzip -j -o preview/Pawper-HD-Cats-Integration.zip 'pawper-*.png' -d dist/preview/assets/
           test "$(find dist/preview/assets -maxdepth 1 -name 'pawper-*.png' | wc -l)" -eq 8
           unzip -j -o preview/Pawper-New-Hero-Upload.zip pawper-new-hero.jpg -d dist/preview/assets/
           test -s dist/preview/assets/pawper-new-hero.jpg
+          cp -R preview/home-assets dist/preview/home-assets
+          test -s dist/preview/home-assets/hero-cat.webp
+          test -s dist/preview/home-assets/onest.woff2
+          test -s dist/preview/home-assets/golos-text.woff2
           # Publish the approved Pawper beta design at the custom-domain homepage.
           # Keep /preview/ available, and preserve the original PDF runtime in the repository.
           cp preview/index.html dist/index.html
@@ -59,7 +63,7 @@ jobs:
           cp preview/app.js dist/app.js
           cp -R dist/preview/assets dist/assets
           # Root homepage uses the same tested beta assets, avoiding stale legacy root scripts.
-          sed -i 's|href="style.css|href="preview/style.css|g; s|src="app.js|src="preview/app.js|g; s|src="assets/|src="preview/assets/|g; s|src="../vendor/|src="vendor/|g' dist/index.html
+          sed -i 's|href="style.css|href="preview/style.css|g; s|href="home-hero.css|href="preview/home-hero.css|g; s|src="home-assets/|src="preview/home-assets/|g; s|src="app.js|src="preview/app.js|g; s|src="assets/|src="preview/assets/|g; s|src="../vendor/|src="vendor/|g' dist/index.html
           # Keep root app.js as a compatibility copy; beta JS resolves vendor paths from /preview/.
           sed -i 's|../vendor/|./vendor/|g' dist/app.js
           cp preview/sign-review.html dist/sign-review.html
