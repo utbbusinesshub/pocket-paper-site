@@ -11,7 +11,7 @@ from xml.etree import ElementTree as ET
 ROOT=Path(sys.argv[1] if len(sys.argv)>1 else 'dist')
 HERE=Path(__file__).parent
 ORIGIN='https://www.pawperpdf.com'
-VERSION='20261225-locales-full1'
+VERSION='20261225-locales-top1'
 LANGS=('en','ms','ru')
 NAMES={'en':'English','ms':'Bahasa Melayu','ru':'Русский'}
 TWO=json.loads((HERE/'locales-static.json').read_text())
@@ -147,6 +147,48 @@ class Localize(HTMLParser):
   else:self.out.append(escape(tr(d,self.lang,True),quote=False))
  def result(self):return ''.join(self.out)
 
+
+# Independent, localized navigation control. It never reads or modifies uploaded files.
+def back_to_top(html,lang):
+ label={'en':'Back to top','ru':'Наверх','ms':'Kembali ke atas'}[lang]
+ button=f'''<button id="pawper-back-to-top" type="button" aria-label="{label}" title="{label}" hidden><svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" width="44" height="44" viewBox="0 0 44 44">
+<path d="M19.3 2.8 Q22 .1 24.7 2.8 L41.2 19.3 Q43.2 21.3 42 23.8 Q41.2 25.5 38.5 25.5 H34 V39 Q34 43 30 43 H14 Q10 43 10 39 V25.5 H5.5 Q2.8 25.5 2 23.8 Q.8 21.3 2.8 19.3 Z" fill="#44653E"/>
+<g fill="#F5DDC8" transform="translate(11 19) scale(.6875)">
+<ellipse cx="8" cy="10" rx="4" ry="5" transform="rotate(-23 8 10)"/>
+<ellipse cx="16" cy="6" rx="4" ry="5"/>
+<ellipse cx="24" cy="10" rx="4" ry="5" transform="rotate(23 24 10)"/>
+<path d="M5 22c1-5 7-10 11-10s10 5 11 10c1 6-5 7-11 5-6 2-12 1-11-5Z"/>
+</g></svg></button>'''
+ script='''<script>
+ (() => {
+   const button = document.getElementById('pawper-back-to-top');
+   if (!button) return;
+   let pending = false;
+   const update = () => {
+     pending = false;
+     const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+     button.hidden = window.scrollY < Math.min(240, maxScroll / 2) || maxScroll < 40;
+   };
+   const queue = () => {
+     if (!pending) { pending = true; requestAnimationFrame(update); }
+   };
+   window.addEventListener('scroll', queue, {passive:true});
+   window.addEventListener('resize', queue, {passive:true});
+   window.addEventListener('pageshow', queue);
+   if ('ResizeObserver' in window) new ResizeObserver(queue).observe(document.body);
+   button.addEventListener('click', () => {
+     const heading = document.querySelector('h1');
+     if (heading) {
+       if (!heading.hasAttribute('tabindex')) heading.setAttribute('tabindex','-1');
+       heading.focus({preventScroll:true});
+     }
+     window.scrollTo({top:0, behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+   });
+   update();
+ })();
+ </script>'''
+ return html.replace('</body>',button+script+'</body>',1)
+
 templates={key:output_path(rs['en']).read_text() for key,rs in ROUTES.items()}
 for kind,rs in ROUTES.items():
  for lang,route in rs.items():
@@ -155,9 +197,16 @@ for kind,rs in ROUTES.items():
   # Nav's already-localized label and language code are intentionally allowed.
   parser=Localize(rs['en'],lang,kind)
   parser.feed(html)
-  out=output_path(route);out.parent.mkdir(parents=True,exist_ok=True);out.write_text(parser.result(),encoding='utf-8')
+  out=output_path(route);out.parent.mkdir(parents=True,exist_ok=True);out.write_text(back_to_top(parser.result(),lang),encoding='utf-8')
 # Legacy preview remains functional and canonicalizes to the main English homepage.
 (ROOT/'preview/index.html').write_text(output_path('/').read_text(),encoding='utf-8')
+# The two legacy sign-review aliases also receive the same independent control.
+for path in ('sign-review.html','preview/sign-review.html'):
+ review=ROOT/path
+ if review.exists():
+  page=review.read_text()
+  page=page.replace('</head>',f'<link rel="stylesheet" href="/preview/site-locales.css?v={VERSION}"></head>',1)
+  review.write_text(back_to_top(page,'en'),encoding='utf-8')
 if missing:raise SystemExit('Missing locale strings:\n'+'\n'.join(sorted(missing)))
 # Shared dynamic messages: static translation dictionary + parameterized runtime labels.
 js='export const siteStrings = '+json.dumps({'ru':{k:v[0] for k,v in TWO.items()},'ms':{k:v[1] for k,v in TWO.items()}},ensure_ascii=False,separators=(',',':'))+';\n'
