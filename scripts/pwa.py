@@ -2,15 +2,15 @@
 from pathlib import Path
 from urllib.parse import urlsplit
 from xml.etree import ElementTree as ET
-import hashlib, json, shutil, sys, re
+import hashlib, json, shutil, sys, re, base64
 
 root=Path(sys.argv[1] if len(sys.argv)>1 else 'dist')
 assets=Path(__file__).resolve().parent.parent/'pwa'
 pwa=root/'pwa'
 pwa.mkdir(parents=True,exist_ok=True)
 for f in assets.glob('icon-*.png'):shutil.copy2(f,pwa/f.name)
-# Stable crawlable PNG favicon, matching the installed app and website mascot.
-shutil.copy2(pwa/'icon-192.png',root/'favicon.png')
+# Stable crawlable PNG favicon, exact rasterization of the original pink paw SVG.
+(root/'favicon.png').write_bytes(base64.b64decode((assets/'favicon-pink-paw.png.b64').read_text(encoding='ascii').strip(),validate=True))
 shutil.copy2(assets/'install.js',pwa/'install.js')
 install_version=hashlib.sha256((pwa/'install.js').read_bytes()).hexdigest()[:12]
 locales={
