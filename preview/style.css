@@ -270,3 +270,12 @@ body{background:#fff8ef;color:#302a1b}.top{display:none}.frame{width:min(1169px,
 .sig-clear-row{width:min(100%,440px);margin:12px auto 0;display:flex;justify-content:flex-end;align-items:center}
 .sig-clear-row #clear-sig{font-size:.88rem;white-space:nowrap}
 .sig-clear-row + #sig-pad-wrap{margin-top:10px}
+
+/* Local previews for uploaded photos, PDF sources and imported signature images. */
+.file-preview-placeholder{display:grid;place-items:center;flex:0 0 64px;width:64px;height:64px;border-radius:7px;background:var(--soft);color:var(--muted);font-size:.8rem}
+.source-preview{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.source-preview img{width:72px;height:96px;flex-shrink:0;object-fit:contain;background:var(--soft);border:1px solid var(--line);border-radius:6px}
+.source-preview .file-name{min-width:0;flex:1;overflow-wrap:anywhere}
+.signature-source-preview{display:block;width:min(100%,260px);height:105px;object-fit:contain;margin:12px 0 4px;border:1px solid var(--line);border-radius:9px;background:repeating-conic-gradient(#f4f4f4 0% 25%,#fff 0% 50%) 0 0/16px 16px}
+.organize-thumb{width:128px;height:128px;max-width:100%;object-fit:contain;transform-origin:center}
+@media(max-width:500px){.file:has(.file-preview-placeholder){display:grid;grid-template-columns:minmax(0,1fr);gap:8px}.file:has(.file-preview-placeholder) .file-actions{justify-content:flex-end}.file:has(.file-preview-placeholder) .file-actions button{width:44px;min-height:44px}}
