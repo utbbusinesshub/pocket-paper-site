@@ -9,6 +9,7 @@ self.addEventListener('install', event => {
     for (let n = 0; n < ASSETS.length; n += 16) {
       await cache.addAll(ASSETS.slice(n, n + 16).map(path => new Request(path, {cache:'reload'})));
     }
+    await self.skipWaiting();
   })());
 });
 self.addEventListener('activate', event => {
@@ -27,7 +28,7 @@ self.addEventListener('fetch', event => {
   // Network first: the installed app sees the same newest version as the website.
   // On a network failure, use the known public build snapshot, never private data.
   event.respondWith((async () => {
-    try { return await fetch(req); }
+    try { return await fetch(req, req.mode === 'navigate' ? {cache:'no-store'} : undefined); }
     catch (_) {
       const cache = await caches.open(CACHE);
       const stored = await cache.match(url.pathname);
