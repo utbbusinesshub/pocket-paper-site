@@ -429,6 +429,23 @@ stampBox.onpointerup=stampBox.onpointercancel=stampBox.onlostpointercapture=()=>
 for(const id of ['sig-aspect','sig-height'])$(id).oninput=()=>{resetResult();showStamp()};
 $('size').oninput=()=>{if(busy)return;const s=stamps.get(pageNum);if(s){s.w=Number($('size').value)/100;resetResult();showStamp()}};
 $('remove-stamp').onclick=()=>{if(busy)return;stamps.delete(pageNum);resetResult();showStamp()};
+// Human-readable presets, with stable examples regardless of the uploaded document.
+function configureNumberPresets(){
+ const original=$('num-template');
+ const select=document.createElement('select');select.id=original.id;
+ const lang={
+  en:{title:'Numbering format',word:'Page',join:'of',hint:'Pages before the starting page stay unnumbered. Formats with a total use the actual PDF page count.'},
+  ru:{title:'Формат нумерации',word:'Страница',join:'из',hint:'До выбранной начальной страницы номера не добавляются. В форматах с общим числом используется количество страниц PDF.'},
+  ms:{title:'Format penomboran',word:'Halaman',join:'daripada',hint:'Halaman sebelum halaman permulaan tidak dinomborkan. Format yang menunjukkan jumlah menggunakan bilangan halaman sebenar PDF.'}
+ }[signLocale]||{title:'Numbering format',word:'Page',join:'of',hint:'Pages before the starting page stay unnumbered. Formats with a total use the actual PDF page count.'};
+ for(const value of ['{NUM}','{NUM} / {COUNT}',lang.word+' {NUM}',lang.word+' {NUM} '+lang.join+' {COUNT}','— {NUM} —']){
+  const option=document.createElement('option');option.value=value;option.textContent=value.replaceAll('{NUM}','1').replaceAll('{COUNT}','10');select.append(option);
+ }
+ select.value='{NUM}';
+ const label=original.closest('label');label.replaceChildren(document.createTextNode(lang.title),select);
+ const hint=document.querySelector('.num-example .hint');if(hint)hint.textContent=lang.hint;
+}
+configureNumberPresets();
 function updateNumberPreview(){const target=$('num-example-pages');if(!target)return;const count=organizeCount||5,first=Number($('num-first').value)||1,start=Number($('num-start').value)||0,t=$('num-template').value;target.replaceChildren();for(let i=1;i<=Math.min(5,count);i++){const el=document.createElement('div');el.className='num-example-page';const top=document.createElement('span');top.textContent=fmt('Page {n}',{n:i});const n=document.createElement('strong');n.textContent=i<first?'—':t.replaceAll('{NUM}',String(start+i-first)).replaceAll('{COUNT}',String(count));n.style.color=$('num-color').value;el.append(top,n);target.append(el)}}
 for(const id of ['num-template','num-font','num-size','num-position','num-angle','num-color','num-margin-x','num-margin-y','num-first','num-start'])$(id).addEventListener('input',()=>{resetResult();updateNumberPreview()});
 $('page-numbers').onchange=()=>{$('number-settings').hidden=!$('page-numbers').checked;resetResult()};
