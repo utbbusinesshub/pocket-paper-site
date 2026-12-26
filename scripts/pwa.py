@@ -9,6 +9,8 @@ assets=Path(__file__).resolve().parent.parent/'pwa'
 pwa=root/'pwa'
 pwa.mkdir(parents=True,exist_ok=True)
 for f in assets.glob('icon-*.png'):shutil.copy2(f,pwa/f.name)
+# Stable crawlable PNG favicon, matching the installed app and website mascot.
+shutil.copy2(pwa/'icon-192.png',root/'favicon.png')
 shutil.copy2(assets/'install.js',pwa/'install.js')
 install_version=hashlib.sha256((pwa/'install.js').read_bytes()).hexdigest()[:12]
 locales={
@@ -36,7 +38,9 @@ for route in routes+['/preview/','/sign-review.html','/preview/sign-review.html'
  start,label,_=locales[lang]
  styles='<style>#pawper-install-app{display:inline-flex;gap:8px;align-items:center;min-height:44px;border:1px solid #d9dfcc;background:#f4f6e9;color:#405b3b;border-radius:999px;cursor:pointer;padding:8px 16px;font:600 14px system-ui,sans-serif}#pawper-install-app[hidden]{display:none!important}.pawper-install-slot{text-align:center;margin:0 auto 12px}@media print{.pawper-install-slot{display:none!important}}</style>'
  html=re.sub(r'<meta name="theme-color"[^>]*>','<meta name="theme-color" content="#44653E">',html,count=1)
- html=html.replace('</head>',f'<link rel="manifest" href="{start}manifest.webmanifest"><link rel="apple-touch-icon" href="/pwa/icon-192.png">{styles}<script defer src="/pwa/install.js?v={install_version}"></script></head>',1)
+ # Replace legacy SVG favicon declarations so crawlers see one consistent brand icon.
+ html=re.sub(r'<link\b(?=[^>]*\brel=["\x27](?:shortcut )?icon["\x27])[^>]*>', '', html, flags=re.I)
+ html=html.replace('</head>',f'<link rel="icon" type="image/png" sizes="192x192" href="/favicon.png"><link rel="manifest" href="{start}manifest.webmanifest"><link rel="apple-touch-icon" href="/pwa/icon-192.png">{styles}<script defer src="/pwa/install.js?v={install_version}"></script></head>',1)
  # No redesign: a modest inline install control only appears if the browser offers installation.
  tag=f'<div class="pawper-install-slot"><button type="button" id="pawper-install-app" hidden><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M9 12l3 3 3-3M12 8v7M10 18h4" stroke-linecap="round" stroke-linejoin="round"/></svg>{label}</button></div>'
  if 'id="pawper-faq"' in html:
@@ -65,7 +69,7 @@ for route in routes+['/preview/','/sign-review.html','/preview/sign-review.html'
 
 # Exact public URL allowlist; includes all locale pages, PDF engines, CMaps,
 # standard fonts and current brand graphics. Never cache user input or arbitrary requests.
-paths=set(routes+['/preview/','/sign-review.html','/preview/sign-review.html','/icon.svg','/manifest.webmanifest','/ru/manifest.webmanifest','/ms/manifest.webmanifest'])
+paths=set(routes+['/preview/','/sign-review.html','/preview/sign-review.html','/icon.svg','/favicon.png','/manifest.webmanifest','/ru/manifest.webmanifest','/ms/manifest.webmanifest'])
 for folder in ('preview','vendor','pwa'):
  for file in (root/folder).rglob('*'):
   if file.is_file() and file.suffix.lower() not in ('.html','.txt','.md','.zip'):
