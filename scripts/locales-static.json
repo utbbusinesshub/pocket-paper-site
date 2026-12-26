@@ -975,14 +975,6 @@
     "Да. Установите «Начать нумерацию со страницы» на 2, а «Начальный номер» на 1. Обложка останется без номера.",
     "Ya. Tetapkan Mulakan penomboran pada halaman kepada 2 dan Nombor permulaan kepada 1. Muka hadapan tidak dinomborkan."
   ],
-  "Can I add page numbers in a custom format?": [
-    "Можно ли использовать собственный формат номеров?",
-    "Bolehkah saya menggunakan format nombor tersuai?"
-  ],
-  "Yes. Use templates such as Page {NUM} or {NUM} / {COUNT}. You can customize the font, size, color, position and margins.": [
-    "Да. Используйте шаблоны, например Page {NUM} или {NUM} / {COUNT}. Можно настроить шрифт, размер, цвет, положение и отступы.",
-    "Ya. Gunakan templat seperti Page {NUM} atau {NUM} / {COUNT}. Anda boleh menyesuaikan fon, saiz, warna, kedudukan dan jidar."
-  ],
   "Will PawperPDF replace existing page numbers?": [
     "Заменит ли PawperPDF существующие номера страниц?",
     "Adakah PawperPDF akan menggantikan nombor halaman sedia ada?"
@@ -1114,5 +1106,13 @@
   "No. PawperPDF creates a separate PDF containing your selected pages. The original document remains unchanged.": [
     "Нет. PawperPDF создаёт отдельный PDF с выбранными страницами. Исходный документ остаётся неизменным.",
     "Tidak. PawperPDF mencipta PDF berasingan yang mengandungi halaman terpilih. Dokumen asal tidak berubah."
+  ],
+  "Which page numbering formats can I choose?": [
+    "Какие форматы нумерации страниц доступны?",
+    "Apakah format penomboran halaman yang boleh dipilih?"
+  ],
+  "Choose plain numbers, numbers with the total page count, Page 1, Page 1 of 10, or numbers between dashes. You can also customize the font, size, color, position and margins.": [
+    "Выберите обычные номера, номера с общим числом страниц, «Страница 1», «Страница 1 из 10» или номер между тире. Можно также настроить шрифт, размер, цвет, положение и отступы.",
+    "Pilih nombor biasa, nombor dengan jumlah halaman, Halaman 1, Halaman 1 daripada 10 atau nombor di antara tanda pisah. Anda juga boleh menyesuaikan fon, saiz, warna, kedudukan dan jidar."
   ]
 }
