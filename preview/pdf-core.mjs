@@ -86,12 +86,30 @@ export async function addPageNumbers(pdf,lib,{template='{NUM} / {COUNT}',font='H
  const mm=72/25.4,rot=lib.degrees;
  for(let i=first-1;i<count;i++){
   const page=pdf.getPage(i),b=pageBasis(page),label=template.replaceAll('{NUM}',String(start+i-(first-1))).replaceAll('{COUNT}',String(count));
-  try{face.encodeText(label)}catch{throw Error('The selected PDF font cannot display some characters in the numbering template. Use standard Latin characters.');}
-  const w=face.widthOfTextAtSize(label,size),mx=marginX*mm,my=marginY*mm;
+  let image=null, w, imageHeight=0, belowBaseline=0;
+  try{face.encodeText(label);w=face.widthOfTextAtSize(label,size)}
+  catch{
+   // The standard PDF fonts support Latin text, but not Cyrillic.
+   // Render the Russian preset locally at high resolution, preserving selected styling.
+   if(!template.startsWith('Страница ')||typeof document==='undefined')throw Error('The selected PDF font cannot display some characters in the numbering template. Use standard Latin characters.');
+   const scale=5,canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
+   const family=font.startsWith('Times')?'Times New Roman, serif':font==='Courier'?'Courier New, monospace':'Arial, sans-serif';
+   const style=(font.includes('Italic')?'italic ':'')+(font.includes('Bold')?'bold ':'')+(size*scale)+'px '+family;
+   ctx.font=style;
+   const metrics=ctx.measureText(label),ascent=Math.ceil(metrics.actualBoundingBoxAscent||size*scale),descent=Math.ceil(metrics.actualBoundingBoxDescent||0),pad=2;
+   canvas.width=Math.max(1,Math.ceil(metrics.width+Math.max(0,metrics.actualBoundingBoxLeft||0)+pad*2));canvas.height=Math.max(1,ascent+descent+pad*2);
+   ctx.font=style;ctx.fillStyle=color;ctx.textBaseline='alphabetic';ctx.fillText(label,pad+Math.max(0,metrics.actualBoundingBoxLeft||0),ascent+pad);
+   image=await pdf.embedPng(canvas.toDataURL('image/png'));w=canvas.width/scale;imageHeight=canvas.height/scale;belowBaseline=(descent+pad)/scale;
+  }
+  const mx=marginX*mm,my=marginY*mm;
   const [vertical,horizontal]=position.split('-');
   const u=horizontal==='left'?mx:horizontal==='right'?b.w-mx-w:(b.w-w)/2;
   const v=vertical==='bottom'?my:vertical==='top'?b.h-my-size:(b.h-size)/2;
   if(u<0||u+w>b.w||v<0||v+size>b.h)throw Error('Page number does not fit on page '+(i+1)+'. Reduce font size or margins.');
-  page.drawText(label,{x:b.x+u*b.ux+v*b.vx,y:b.y+u*b.uy+v*b.vy,font:face,size,color:ink,rotate:rot(b.r+angle)});
+  if(image){
+   const imageV=Math.max(0,v-belowBaseline);
+   if(imageV+imageHeight>b.h)throw Error('Page number does not fit on page '+(i+1)+'. Reduce font size or margins.');
+   page.drawImage(image,{x:b.x+u*b.ux+imageV*b.vx,y:b.y+u*b.uy+imageV*b.vy,width:w,height:imageHeight,rotate:rot(b.r+angle)});
+  }else page.drawText(label,{x:b.x+u*b.ux+v*b.vx,y:b.y+u*b.uy+v*b.vy,font:face,size,color:ink,rotate:rot(b.r+angle)});
  }
 }

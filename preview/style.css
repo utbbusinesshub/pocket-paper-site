@@ -279,3 +279,6 @@ body{background:#fff8ef;color:#302a1b}.top{display:none}.frame{width:min(1169px,
 .signature-source-preview{display:block;width:min(100%,260px);height:105px;object-fit:contain;margin:12px 0 4px;border:1px solid var(--line);border-radius:9px;background:repeating-conic-gradient(#f4f4f4 0% 25%,#fff 0% 50%) 0 0/16px 16px}
 .organize-thumb{width:128px;height:128px;max-width:100%;object-fit:contain;transform-origin:center}
 @media(max-width:500px){.file:has(.file-preview-placeholder){display:grid;grid-template-columns:minmax(0,1fr);gap:8px}.file:has(.file-preview-placeholder) .file-actions{justify-content:flex-end}.file:has(.file-preview-placeholder) .file-actions button{width:44px;min-height:44px}}
+
+/* Clear numbering preset examples on mobile. */
+@media(max-width:500px){.num-example-pages{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.num-example-page{min-height:88px}.num-example-page strong{font-size:.9rem;padding-inline:4px;text-align:center}}
