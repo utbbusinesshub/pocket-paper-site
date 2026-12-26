@@ -5,13 +5,20 @@ from pathlib import Path
 from html.parser import HTMLParser
 from html import escape,unescape
 from urllib.parse import urljoin,urlsplit,urlunsplit
-import json,re,sys
+import json,re,sys,hashlib
 from xml.etree import ElementTree as ET
 
 ROOT=Path(sys.argv[1] if len(sys.argv)>1 else 'dist')
 HERE=Path(__file__).parent
 ORIGIN='https://www.pawperpdf.com'
-VERSION='20261225-locales-top1'
+# Content fingerprint: every shared app, PDF engine, stylesheet, or translation change
+# receives new resource URLs on all language routes.
+fingerprint=hashlib.sha256()
+for path in ('preview/app.js','preview/pdf-core.mjs','preview/style.css','preview/home-hero.css','preview/site-locales.css'):
+ fingerprint.update((ROOT/path).read_bytes())
+for path in ('locales-static.json','locales-extra.json'):
+ fingerprint.update((HERE/path).read_bytes())
+VERSION=fingerprint.hexdigest()[:16]
 LANGS=('en','ms','ru')
 NAMES={'en':'English','ms':'Bahasa Melayu','ru':'Русский'}
 TWO=json.loads((HERE/'locales-static.json').read_text())
@@ -111,7 +118,7 @@ def rewrite_url(value,source,lang):
  path=p.path
  if path in BY_PATH: path=ROUTES[BY_PATH[path]][lang]
  query=p.query
- if path=='/preview/app.js':query='v='+VERSION
+ if path in ('/preview/app.js','/app.js','/preview/pdf-core.mjs','/preview/style.css','/style.css','/preview/home-hero.css','/preview/site-locales.css'):query='v='+VERSION
  return urlunsplit(('','',path,query,p.fragment))
 
 class Localize(HTMLParser):
@@ -212,6 +219,12 @@ if missing:raise SystemExit('Missing locale strings:\n'+'\n'.join(sorted(missing
 js='export const siteStrings = '+json.dumps({'ru':{k:v[0] for k,v in TWO.items()},'ms':{k:v[1] for k,v in TWO.items()}},ensure_ascii=False,separators=(',',':'))+';\n'
 (ROOT/'preview/site-locales.mjs').write_text(js,encoding='utf-8')
 (ROOT/'site-locales.mjs').write_text(js,encoding='utf-8')
+# Version ES module imports too: replacing only app.js leaves stale imported engines.
+for app in (ROOT/'preview/app.js', ROOT/'app.js'):
+ if app.exists():
+  source=app.read_text(encoding='utf-8')
+  source=re.sub(r"(\./(?:pdf-core|site-locales)\.mjs)(?:\?[^'\"]*)?(?=['\"])",lambda m:m.group(1)+'?v='+VERSION,source)
+  app.write_text(source,encoding='utf-8')
 ET.register_namespace('','http://www.sitemaps.org/schemas/sitemap/0.9')
 ns='{http://www.sitemaps.org/schemas/sitemap/0.9}'
 root=ET.Element(ns+'urlset')
