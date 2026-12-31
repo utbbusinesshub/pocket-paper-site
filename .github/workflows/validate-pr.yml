@@ -1,0 +1,124 @@
+name: Validate PawperPDF PR
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install pinned PDF runtime
+        run: npm install --no-audit --no-fund
+      - name: Assemble public website
+        run: |
+          mkdir -p dist/vendor dist/preview dist/sign-pdf
+          cp index.html app.js pdf-core.mjs style.css icon.svg dist/
+          printf 'www.pawperpdf.com\\n' > dist/CNAME
+          printf 'User-agent: *\nAllow: /\nSitemap: https://www.pawperpdf.com/sitemap.xml\n' > dist/robots.txt
+          cat > dist/sitemap.xml <<'SITEMAP'
+          <?xml version="1.0" encoding="UTF-8"?>
+          <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+            <url><loc>https://www.pawperpdf.com/</loc></url>
+            <url><loc>https://www.pawperpdf.com/sign-pdf/</loc></url>
+            <url><loc>https://www.pawperpdf.com/ms/tandatangan-pdf/</loc></url>
+            <url><loc>https://www.pawperpdf.com/ru/podpisat-pdf/</loc></url>
+            <url><loc>https://www.pawperpdf.com/compress-pdf/</loc></url>
+            <url><loc>https://www.pawperpdf.com/merge-pdf/</loc></url>
+            <url><loc>https://www.pawperpdf.com/split-pdf/</loc></url>
+            <url><loc>https://www.pawperpdf.com/word-to-pdf/</loc></url>
+            <url><loc>https://www.pawperpdf.com/photos-to-pdf/</loc></url>
+            <url><loc>https://www.pawperpdf.com/organize-pdf/</loc></url>
+            <url><loc>https://www.pawperpdf.com/add-page-numbers/</loc></url>
+          </urlset>
+          SITEMAP
+          cp preview/index.html preview/app.js preview/pdf-core.mjs preview/style.css preview/home-hero.css preview/sign-review.html preview/sign-review-app.js dist/preview/
+          mkdir -p dist/preview/assets
+          unzip -j -o preview/Pawper-HD-Cats-Integration.zip 'pawper-*.png' -d dist/preview/assets/
+          test "$(find dist/preview/assets -maxdepth 1 -name 'pawper-*.png' | wc -l)" -eq 8
+          unzip -j -o preview/Pawper-New-Hero-Upload.zip pawper-new-hero.jpg -d dist/preview/assets/
+          test -s dist/preview/assets/pawper-new-hero.jpg
+          cp -R preview/home-assets dist/preview/home-assets
+          test -s dist/preview/home-assets/hero-cat.webp
+          test -s dist/preview/home-assets/onest.woff2
+          test -s dist/preview/home-assets/golos-text.woff2
+          # Publish the approved Pawper beta design at the custom-domain homepage.
+          # Keep /preview/ available, and preserve the original PDF runtime in the repository.
+          cp preview/index.html dist/index.html
+          cp preview/style.css dist/style.css
+          cp preview/pdf-core.mjs dist/pdf-core.mjs
+          cp preview/app.js dist/app.js
+          cp -R dist/preview/assets dist/assets
+          # Root homepage uses the same tested beta assets, avoiding stale legacy root scripts.
+          sed -i 's|href="style.css|href="preview/style.css|g; s|href="home-hero.css|href="preview/home-hero.css|g; s|src="home-assets/|src="preview/home-assets/|g; s|src="app.js|src="preview/app.js|g; s|src="assets/|src="preview/assets/|g; s|src="../vendor/|src="vendor/|g' dist/index.html
+          # Keep root app.js as a compatibility copy; beta JS resolves vendor paths from /preview/.
+          sed -i 's|../vendor/|./vendor/|g' dist/app.js
+          cp preview/sign-review.html dist/sign-review.html
+          cp preview/sign-review-app.js dist/sign-review-app.js
+          sed -i 's|../vendor/|./vendor/|g; s|../icon.svg|icon.svg|g' dist/sign-review.html
+          cp sign-pdf/index.html dist/sign-pdf/
+          mkdir -p dist/ms/tandatangan-pdf dist/ru/podpisat-pdf
+          cp ms/tandatangan-pdf/index.html dist/ms/tandatangan-pdf/
+          cp ru/podpisat-pdf/index.html dist/ru/podpisat-pdf/
+          mkdir -p dist/compress-pdf
+          cp compress-pdf/index.html dist/compress-pdf/
+          mkdir -p dist/merge-pdf
+          cp merge-pdf/index.html dist/merge-pdf/
+          mkdir -p dist/split-pdf
+          cp split-pdf/index.html dist/split-pdf/
+          mkdir -p dist/word-to-pdf
+          cp word-to-pdf/index.html dist/word-to-pdf/
+          mkdir -p dist/photos-to-pdf
+          cp photos-to-pdf/index.html dist/photos-to-pdf/
+          mkdir -p dist/organize-pdf
+          cp organize-pdf/index.html dist/organize-pdf/
+          mkdir -p dist/add-page-numbers
+          cp add-page-numbers/index.html dist/add-page-numbers/
+          cp node_modules/mammoth/mammoth.browser.min.js dist/vendor/
+          test -s dist/vendor/mammoth.browser.min.js
+          cp node_modules/pdf-lib/dist/pdf-lib.min.js dist/vendor/
+          cp node_modules/pdfjs-dist/build/pdf.mjs dist/vendor/
+          cp node_modules/pdfjs-dist/build/pdf.worker.mjs dist/vendor/
+          cp -R node_modules/pdfjs-dist/cmaps dist/vendor/
+          cp -R node_modules/pdfjs-dist/standard_fonts dist/vendor/
+          cp node_modules/pdfjs-dist/LICENSE dist/vendor/PDFJS-LICENSE
+          cp node_modules/pdf-lib/LICENSE.md dist/vendor/PDFLIB-LICENSE.md
+          cp preview/site-locales.css dist/preview/
+          python3 scripts/localize.py dist
+          python3 scripts/pwa.py dist
+      - name: Validate generated multilingual pages and SEO
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          from xml.etree import ElementTree as ET
+          from html.parser import HTMLParser
+          import re
+          root=Path('dist')
+          urls=[x.text for x in ET.parse(root/'sitemap.xml').findall('.//{*}loc')]
+          assert len(urls)==27 and len(set(urls))==27, f'Expected 27 unique URLs, got {len(urls)}'
+          class Inspect(HTMLParser):
+            def __init__(self): super().__init__();self.canonical=[];self.alternates=[];self.faq=0;self.context=0
+            def handle_starttag(self,tag,attrs):
+              d=dict(attrs)
+              if tag=='link' and d.get('rel')=='canonical':self.canonical.append(d.get('href'))
+              if tag=='link' and 'hreflang' in d:self.alternates.append(d.get('hreflang'))
+              if 'seo-tool-context' in d.get('class',''):self.context+=1
+              if 'pawper-faq' in d.get('class',''):self.faq+=1
+          for url in urls:
+            path=url.split('www.pawperpdf.com',1)[1]
+            f=root/path.lstrip('/')/'index.html' if path!='/' else root/'index.html'
+            assert f.is_file(),f'Missing page {f}'
+            doc=f.read_text()
+            x=Inspect();x.feed(doc)
+            assert x.canonical==[url],f'Canonical mismatch: {url} {x.canonical}'
+            assert all(l in x.alternates for l in ('en','ms','ru','x-default')),f'Bad hreflang: {url}'
+            assert x.faq>0,f'Missing FAQ: {url}'
+            if path not in ('/','/ms/','/ru/'):
+              assert x.context==1,f'Missing SEO context: {url}'
+          print('PASS: 27 localized pages, unique canonicals, hreflang, FAQ, tool SEO context')
+          PY
